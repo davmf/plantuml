@@ -115,7 +115,7 @@ function restore() {
 	active = Math.min(Math.max(0, saved.active | 0), files.length - 1);
 	options = restoreOptions(saved.options);
 	modeSelect.value = saved.mode === "directive" ? "directive" : "generated";
-	autoBox.checked = saved.auto !== false;
+	autoBox.checked = true;   // auto-import is always on at load; it is not restored
 	editor.value = typeof saved.puml === "string" ? saved.puml : "";
 	return true;
 }
@@ -125,7 +125,7 @@ function scheduleSave() {
 	saveTimer = setTimeout(() => {
 		try {
 			localStorage.setItem(STORAGE_KEY, JSON.stringify({
-				files, active, options, mode: modeSelect.value, auto: autoBox.checked, puml: editor.value
+				files, active, options, mode: modeSelect.value, puml: editor.value
 			}));
 		} catch (err) {
 			console.warn("Could not save the SysML session:", err);
@@ -879,7 +879,7 @@ function resizers() {
 
 // ---------------------------------------------------------------------------
 
-const restored = restore();
+restore();
 updateTitle();
 renderTabs();
 fileTabs();
@@ -892,12 +892,7 @@ createZoomController({
 	zoomIn: document.getElementById("zoom-in"),
 	panToggle: document.getElementById("pan-tool")
 });
-// A restored session with auto-import off keeps the middle pane as it was left
-if (restored && autoBox.checked === false && editor.value !== "") {
-	renderNow();
-} else {
-	importNow();
-}
+importNow();
 
 // ---------------------------------------------------------------------------
 // Agent chat: only when served by tools/acp-bridge (hidden otherwise)
