@@ -2,5 +2,5 @@
 output: preproc
 ---
 @startuml
-!include_sysml activity-partitions.sysml direction=left frame=true
+!include_sysml activity-partitions.sysml frame=true
 @enduml

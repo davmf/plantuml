@@ -54,11 +54,12 @@ import net.sourceforge.plantuml.sysml.SysmlText;
 import net.sourceforge.plantuml.sysml.SysmlWriter;
 
 /**
- * Writes one Activity as a component-style diagram.
+ * Writes one Activity: as an activity diagram ({@link ActFlow}) when its
+ * edges form structured control flow, else (or with
+ * <code>notation=graph</code>) as a component-style graph.
  * <p>
- * The profile joins nodes by arbitrary ActivityEdges and has no initial,
- * decision or merge nodes, which PlantUML's activity syntax (structured
- * control flow) cannot express; a graph of rounded boxes can. So:
+ * The graph is for what activity syntax cannot express (cycles, edges
+ * crossing between branches); there:
  * <ul>
  * <li>an Action is a <code>component</code> <code>&lt;&lt;Action&gt;&gt;</code>
  * (drawn rounded), with its Pins as <code>portin</code>/<code>portout</code>;</li>
@@ -73,7 +74,7 @@ import net.sourceforge.plantuml.sysml.SysmlWriter;
  */
 final class ActWriter extends SysmlWriter {
 
-	private static final class Element {
+	static final class Element {
 		SysmlNode node;
 		String category;
 		String alias;
@@ -85,6 +86,9 @@ final class ActWriter extends SysmlWriter {
 		final List<Element> inner = new ArrayList<>();
 		final List<Element> partitions = new ArrayList<>();
 		Element container;
+		/** The Action of a Pin */
+		Element owner;
+		/** Input Pin, input collection or input element */
 		boolean input;
 
 		boolean is(String c) {
@@ -93,6 +97,21 @@ final class ActWriter extends SysmlWriter {
 
 		boolean isRegion() {
 			return is(ActProfile.EXPANSION_REGION) || is(ActProfile.INTERRUPTIBLE_REGION);
+		}
+	}
+
+	/** An ActivityEdge with both ends resolved (to a node, a Pin or a collection). */
+	static final class Edge {
+		SysmlNode node;
+		Element from;
+		Element to;
+		String kind;
+		String guard;
+		String weight;
+		String name;
+
+		boolean isInterrupt() {
+			return "interruptFlow".equals(kind);
 		}
 	}
 
@@ -105,6 +124,7 @@ final class ActWriter extends SysmlWriter {
 	private final List<Element> regions = new ArrayList<>();
 	private final List<Element> topPartitions = new ArrayList<>();
 	private final List<Object[]> edges = new ArrayList<>();
+	private final List<Edge> resolved = new ArrayList<>();
 	private final Set<String> aliases = new HashSet<>();
 
 	ActWriter(SysmlModel model, SysmlNode root, SysmlOptions options, Predicate<String> isFunctionDefined) {
@@ -233,6 +253,7 @@ final class ActWriter extends SysmlWriter {
 					final Element pin = element(node, category, p);
 					final String direction = SysmlNodes.text(model, node, "direction", "input");
 					pin.input = "output".equals(direction) == false;
+					pin.owner = action;
 					pin.alias = SysmlText.unique(action.alias + "_" + SysmlText.sanitize(node.getName()), aliases);
 					action.ports.add(pin);
 				}
@@ -253,6 +274,7 @@ final class ActWriter extends SysmlWriter {
 					e.alias = SysmlText.unique(region.alias + "_" + SysmlText.sanitize(node.getName()), aliases);
 					region.ports.add(e);
 				} else {
+					e.input = "outputElements".equals(group) == false;
 					region.inner.add(e);
 				}
 				return false;
@@ -266,10 +288,33 @@ final class ActWriter extends SysmlWriter {
 
 	void run(String source) {
 		read();
+		for (Object[] edge : edges)
+			resolve((SysmlNode) edge[0], (List<String>) edge[1]);
 		final Map<String, String> attributes = new LinkedHashMap<>();
 		attributes.put("name", SysmlNodes.text(model, root, "name", root.getName()));
+
+		List<String> flow = null;
+		if ("activity".equals(options.get("notation", "activity"))) {
+			try {
+				flow = new ActFlow(model, options, isUserDefined("$sysml_edge_label"), nodes, regions, allPartitions(),
+						resolved).write(attributes.get("name"));
+				if ("left".equals(options.get("direction", "top")))
+					warn("direction=left applies to notation=graph only");
+			} catch (ActFlow.Unstructured e) {
+				warn("drawn as a graph: " + e.getMessage());
+			}
+		}
+		if (flow == null && options.isElk())
+			out.add("!pragma layout elk");
 		header(source, "ActivityProfile", root.getName(), attributes);
 		writeLabelFunctions();
+		if (flow != null) {
+			if (options.isStyle())
+				writeFlowStyle();
+			out.addAll(flow);
+			footer(source);
+			return;
+		}
 		if ("left".equals(options.get("direction", "top")))
 			out.add("left to right direction");
 		if (options.isStyle())
@@ -286,9 +331,48 @@ final class ActWriter extends SysmlWriter {
 		writeContents(null, indent);
 		if (options.isFrame())
 			out.add("}");
-		for (Object[] edge : edges)
-			writeEdge((SysmlNode) edge[0], (List<String>) edge[1]);
+		for (Edge edge : resolved)
+			writeEdge(edge);
 		footer(source);
+	}
+
+	private void resolve(SysmlNode node, List<String> path) {
+		final String[] ends = SysmlNodes.ends(node);
+		if (ends == null) {
+			warn(node.getName() + ": edge without source and target");
+			return;
+		}
+		final Element from = endElement(ends[0], path, node);
+		final Element to = endElement(ends[1], path, node);
+		if (from == null || to == null)
+			return;
+		final Edge edge = new Edge();
+		edge.node = node;
+		edge.from = from;
+		edge.to = to;
+		edge.kind = SysmlNodes.text(model, node, "kind", "controlFlow");
+		edge.guard = SysmlNodes.text(model, node, "guard", "");
+		edge.weight = SysmlNodes.text(model, node, "weight", "");
+		edge.name = SysmlNodes.text(model, node, "name", "");
+		resolved.add(edge);
+	}
+
+	private Element endElement(String reference, List<String> path, SysmlNode edge) {
+		final SysmlScope.Found<Element> found = scope.resolve(reference, path);
+		if (found == null) {
+			warn(edge.getName() + ": cannot resolve '" + reference + "'");
+			return null;
+		}
+		return found.getElement();
+	}
+
+	private void writeFlowStyle() {
+		out.add("<style>");
+		out.add("partition {");
+		out.add("  .ExpansionRegion { LineColor #404040; LineStyle 6-3; RoundCorner 20 }");
+		out.add("  .InterruptibleRegion { LineColor #C62828; LineStyle 6-3; RoundCorner 20 }");
+		out.add("}");
+		out.add("</style>");
 	}
 
 	private void writeLabelFunctions() {
@@ -397,33 +481,16 @@ final class ActWriter extends SysmlWriter {
 				SysmlNodes.text(model, e.node, "ordering", ""), SysmlNodes.text(model, e.node, "upper", ""));
 	}
 
-	private void writeEdge(SysmlNode edge, List<String> path) {
-		final String[] ends = SysmlNodes.ends(edge);
-		if (ends == null) {
-			warn(edge.getName() + ": edge without source and target");
-			return;
-		}
-		final String from = anchor(ends[0], path, true, edge);
-		final String to = anchor(ends[1], path, false, edge);
-		if (from == null || to == null)
-			return;
-		final String kind = SysmlNodes.text(model, edge, "kind", "controlFlow");
-		final String guard = SysmlNodes.text(model, edge, "guard", "");
-		final String weight = SysmlNodes.text(model, edge, "weight", "");
-		final boolean hasLabel = guard.isEmpty() == false || weight.isEmpty() == false
-				|| "interruptFlow".equals(kind) || isUserDefined("$sysml_edge_label");
-		out.add(from + " --> " + to + SysmlText.stereotypes(kind) + (hasLabel ? " : " + SysmlText.call(
-				"$sysml_edge_label", kind, guard, weight, SysmlNodes.text(model, edge, "name", "")) : ""));
+	private void writeEdge(Edge edge) {
+		final boolean hasLabel = edge.guard.isEmpty() == false || edge.weight.isEmpty() == false
+				|| edge.isInterrupt() || isUserDefined("$sysml_edge_label");
+		out.add(anchor(edge.from, true) + " --> " + anchor(edge.to, false) + SysmlText.stereotypes(edge.kind)
+				+ (hasLabel ? " : " + SysmlText.call("$sysml_edge_label", edge.kind, edge.guard, edge.weight,
+						edge.name) : ""));
 	}
 
 	/** The alias an edge end attaches to: a pin, a collection port, or the node itself. */
-	private String anchor(String reference, List<String> path, boolean source, SysmlNode edge) {
-		final SysmlScope.Found<Element> found = scope.resolve(reference, path);
-		if (found == null) {
-			warn(edge.getName() + ": cannot resolve '" + reference + "'");
-			return null;
-		}
-		final Element e = found.getElement();
+	private static String anchor(Element e, boolean source) {
 		if (e.is(ActProfile.EXPANSION_REGION))
 			for (Element port : e.ports)
 				if (port.input != source)

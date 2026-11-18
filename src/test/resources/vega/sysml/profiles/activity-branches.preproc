@@ -1,0 +1,22 @@
+@startuml
+<style>
+partition {
+  .ExpansionRegion { LineColor #404040; LineStyle 6-3; RoundCorner 20 }
+  .InterruptibleRegion { LineColor #C62828; LineStyle 6-3; RoundCorner 20 }
+}
+</style>
+start
+:check();
+if () then ([valid])
+:accept();
+else ([invalid])
+:reject();
+endif
+:notify();
+fork
+:log();
+fork again
+:archive();
+end fork
+stop
+@enduml

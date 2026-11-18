@@ -1,0 +1,33 @@
+@startuml
+!pragma layout elk
+skinparam component {
+  style rectangle
+}
+hide stereotype
+<style>
+component { .Action { RoundCorner 20; BackGroundColor #FFFFFF; LineColor #404040 } }
+rectangle {
+  .ObjectNode { BackGroundColor #F7F7F7; LineColor #404040 }
+  .Partition { BackGroundColor transparent; LineColor #7F7F7F; FontStyle bold }
+  .ExpansionRegion { BackGroundColor transparent; LineColor #404040; LineStyle 6-3; RoundCorner 20 }
+  .InterruptibleRegion { BackGroundColor transparent; LineColor #C62828; LineStyle 6-3; RoundCorner 20 }
+  .Activity { BackGroundColor transparent; RoundCorner 30 }
+}
+arrow {
+  .objectFlow { LineStyle 6-3 }
+  .interruptFlow { LineColor #C62828; FontColor #C62828 }
+}
+</style>
+component "check()" as a <<Action>>
+component "accept()" as b <<Action>>
+component "reject()" as c <<Action>>
+component "notify()" as d <<Action>>
+component "log()" as e <<Action>>
+component "archive()" as f <<Action>>
+a --> b <<controlFlow>> : [valid]
+a --> c <<controlFlow>> : [invalid]
+b --> d <<controlFlow>>
+c --> d <<controlFlow>>
+d --> e <<controlFlow>>
+d --> a <<controlFlow>>
+@enduml

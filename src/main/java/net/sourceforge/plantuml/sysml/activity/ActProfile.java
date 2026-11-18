@@ -44,7 +44,8 @@ import net.sourceforge.plantuml.sysml.SysmlOptions;
 import net.sourceforge.plantuml.sysml.SysmlRootProfile;
 
 /**
- * ActivityProfile: an <code>Activity</code> drawn by {@link ActWriter}.
+ * ActivityProfile: an <code>Activity</code> drawn by {@link ActWriter}, as an
+ * activity diagram or (<code>notation=graph</code>) a component-style graph.
  */
 public final class ActProfile extends SysmlRootProfile {
 
@@ -60,7 +61,14 @@ public final class ActProfile extends SysmlRootProfile {
 	public ActProfile() {
 		super("activity", ACTIVITY, ACTION, OBJECT_NODE, PARTITION, EXPANSION_REGION, INTERRUPTIBLE_REGION, EDGE, PIN,
 				"ActivityNode");
+		option("notation", "activity", "graph");
 		option("direction", "top", "left");
+	}
+
+	/** {@link ActWriter} writes <code>!pragma layout elk</code> itself, for the graph notation only. */
+	@Override
+	public boolean isGraphLayout() {
+		return false;
 	}
 
 	public List<String> generate(SysmlModel model, SysmlNode root, SysmlOptions options, String source,

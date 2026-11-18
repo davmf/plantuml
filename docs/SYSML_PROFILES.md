@@ -13,7 +13,7 @@ describes:
 | InterPCBAProfile            | `part x : System`                       | `interpcba`    | component: boards, COTS devices, cables |
 | StateMachineProfile         | `part x : StateMachine`                 | `statemachine` | state |
 | SequenceProfile             | `part x : Interaction`                  | `sequence`     | sequence |
-| ActivityProfile             | `part x : Activity`                     | `activity`     | component-style activity graph |
+| ActivityProfile             | `part x : Activity`                     | `activity`     | activity diagram (graph when unstructured) |
 | SoftwareArchitectureProfile | a part or `part def` with `Layer` parts | `swarch`       | component, one frame per layer |
 | PCBAProfile                 | `part x : PCBA`                         | `pcba`         | component: parts, pins, nets |
 | COTSDeviceProfile           | `part x : COTSDevice`, or `part def X :> COTSDevice` | `cots` | one device as a black box |
@@ -136,9 +136,34 @@ generators do not check the model: run the profile's rule pack for that.
 
 ## ActivityProfile
 
-The profile joins nodes by arbitrary edges and has no initial, decision or
-merge nodes, which PlantUML's activity syntax (structured control flow) cannot
-express. The activity is drawn as a graph instead:
+The profile has no initial, final, fork or decision nodes, so they are
+inferred from the edges and the activity is written in PlantUML's activity
+syntax (`notation=activity`, the default):
+
+* `start` before the nodes nothing flows into, `stop` after the flow ends;
+* an Action is `:name;`, an ObjectNode `:name : type; <<object>>`;
+* a node with several outgoing edges opens a `fork`, or an `if`/`switch`
+  when its edges carry guards (labelled `[guard]`, `else` when unguarded);
+  the branches close at the node's immediate postdominator (`end fork`,
+  `endif`, `endswitch`);
+* Partitions are swimlanes (nodes in no partition share an unnamed lane);
+  nested sub-partitions are flattened into lanes of their own;
+* a region is a `partition` frame (`<<ExpansionRegion>>` dashed,
+  `<<InterruptibleRegion>>` red dashed). An ExpansionRegion holds its input
+  collections, input elements, contents, output elements and output
+  collections, chained in that order where no edge says otherwise;
+* an interruptFlow leaves its region through a numbered connector beside
+  the region's contents and resumes from the same connector, labelled ↯;
+* objectFlow edges are dashed; `{weight=n}` labels the arrow;
+* nodes on no edge are drawn alone at the end;
+* Pins are not drawn: an edge to a Pin attaches to its Action.
+
+Activity syntax only holds structured flow. When a node would be reached
+by two paths outside a join, or an edge is left over (a cycle, an edge
+between parallel branches, an interrupted flow rejoining another flow),
+the activity is drawn as a graph instead, with a `' sysml warning: drawn as
+a graph: ...` comment saying why. `notation=graph` asks for the graph
+directly:
 
 * an Action is a rounded `component <<Action>>`, its Pins `portin`/`portout`;
 * an ObjectNode is a `rectangle <<ObjectNode>>` labelled `name : type`;
@@ -151,7 +176,10 @@ express. The activity is drawn as a graph instead:
 * edges carry their kind: `<<controlFlow>>`, `<<objectFlow>>` (dashed),
   `<<interruptFlow>>` (red, labelled ↯), plus `[guard]` and `{weight=n}`.
 
-`direction=left` lays the graph out left to right.
+`direction=left` lays the graph out left to right (activity syntax has no
+such direction). `frame=true` draws the activity as an outer frame, or, in
+activity syntax with swimlanes, as the title. `layout=` only applies to the
+graph.
 
 | Function | Parameters | Default |
 |----------|------------|---------|
@@ -162,6 +190,9 @@ express. The activity is drawn as a graph instead:
 | `$sysml_region_label`    | `$name, $category, $mode`              | name and expansion mode |
 | `$sysml_edge_label`      | `$kind, $guard, $weight, $name`        | ↯ `[guard]` `{weight=n}` |
 | `$sysml_activity_label`  | `$name`                                | name (with `frame=true`) |
+
+In activity syntax `$sysml_edge_label` gets an empty `$guard` on a decision
+branch, whose guard labels the branch instead.
 
 ## SoftwareArchitectureProfile
 
