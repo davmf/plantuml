@@ -85,6 +85,7 @@ public enum SName {
 	description, //
 	destroy, //
 	diamond, //
+	digital, //
 	document, //
 	ebnf, //
 	element, //
@@ -195,6 +196,8 @@ public enum SName {
 	line, //
 	area, //
 	scatter, //
+	pie, //
+	radar, //
 	axis, //
 	hAxis, //
 	vAxis, //

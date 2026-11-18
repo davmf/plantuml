@@ -44,7 +44,6 @@ import net.sourceforge.plantuml.FileFormatOption;
 import net.sourceforge.plantuml.ScaleSimple;
 import net.sourceforge.plantuml.core.ImageData;
 import net.sourceforge.plantuml.core.TextBlockExporter;
-import net.sourceforge.plantuml.klimt.awt.XColor;
 import net.sourceforge.plantuml.klimt.color.HColor;
 import net.sourceforge.plantuml.klimt.color.HColors;
 import net.sourceforge.plantuml.klimt.drawing.UGraphic;
@@ -57,6 +56,9 @@ import net.sourceforge.plantuml.log.Logme;
 import net.sourceforge.plantuml.utils.Log;
 
 public class ScientificEquationSafe {
+
+	public static final HColor DEFAULT_FOREGROUND = HColors.BLACK.withDark(HColors.WHITE);
+	public static final HColor DEFAULT_BACKGROUND = HColors.transparent();
 
 	private final ScientificEquation equation;
 	private final String formula;
@@ -89,7 +91,9 @@ public class ScientificEquationSafe {
 		}
 	}
 
-	/** The formula, or null if it cannot be made (the source is then shown as text). */
+	/**
+	 * The formula, or null if it cannot be made (the source is then shown as text).
+	 */
 	private MathDrawing getDrawing(StringBounder stringBounder) {
 		if (drawingDone == false) {
 			drawingDone = true;
@@ -122,7 +126,7 @@ public class ScientificEquationSafe {
 			getRollback().drawU(ug);
 			return;
 		}
-		if (background != null) {
+		if (background != null && background.isTransparent() == false) {
 			final XDimension2D dim = result.getDimension();
 			ug.apply(HColors.transparent()).apply(background.bg())
 					.draw(URectangle.build(dim.getWidth(), dim.getHeight()));
@@ -155,15 +159,14 @@ public class ScientificEquationSafe {
 		return GraphicStrings.createBlackOnWhiteMonospaced(Arrays.asList(formula));
 	}
 
-	public ImageData export(OutputStream os, FileFormatOption fileFormat, float scale, XColor foregroundColor,
-			XColor backgroundColor) throws IOException {
+	public ImageData export(OutputStream os, FileFormatOption fileFormat, float scale, HColor foregroundColor,
+			HColor backgroundColor) throws IOException {
 		final FileFormat format = fileFormat.getFileFormat();
 		if (format == FileFormat.PNG || format == FileFormat.SVG || format == FileFormat.SVG_DETERMINISTIC
 				|| format == FileFormat.EPS || format == FileFormat.PDF || format == FileFormat.PDF_DETERMINISTIC) {
-			final TextBlock block = getTextBlock(HColors.simple(foregroundColor),
-					backgroundColor == null ? null : HColors.simple(backgroundColor));
-			return TextBlockExporter.builder(block, fileFormat, false).scale(new ScaleSimple(scale)).build()
-					.exportTo(os);
+			final TextBlock block = getTextBlock(foregroundColor, backgroundColor);
+			return TextBlockExporter.builder(block, fileFormat, false).backcolor(DEFAULT_BACKGROUND)
+					.scale(new ScaleSimple(scale)).build().exportTo(os);
 		}
 		throw new UnsupportedOperationException();
 	}

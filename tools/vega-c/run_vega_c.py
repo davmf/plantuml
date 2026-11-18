@@ -15,7 +15,8 @@ What is checked, per test file:
   * output: svg      -> `plantuml.exe --svg-vega`, compared (XML-normalised, as SvgCleaner
                         does in the Java tests) with <name>.svg / <name>-N.svg
                         (with a `decimal: N` key, `--decimal N` is added: the number of
-                        decimals of the numbers of the SVG, as on the JVM)
+                        decimals of the numbers of the SVG, as on the JVM; with a
+                        `dark: true` key, `--dark-mode` is added)
   * output: preproc  -> `plantuml.exe --preproc`, compared with <name>.preproc
   * output: pdf      -> `plantuml.exe --pdf-vega` (deterministic PDF: fixed dates and /ID, no
                         compression), compared byte for byte with <name>.pdf / <name>-N.pdf
@@ -321,7 +322,12 @@ def produced_files(outdir, puml, extension):
     stem = puml.stem
     first = outdir / (stem + extension)
     others = sorted(p for p in outdir.glob(stem + "_*" + extension))
-    return ([first] if first.exists() else []) + others
+    found = ([first] if first.exists() else []) + others
+    if found:
+        return found
+    # "@startuml foo" names the output "foo", not after the file (the %xargs() tests
+    # of vega/python/puml): the folder is private to the test, so whatever it holds is its output
+    return sorted(p for p in outdir.glob("*" + extension) if p.is_file())
 
 
 def unified_diff(expected, actual, name):
@@ -408,6 +414,9 @@ def run_checks(puml, exe, timeout, workdir):
             result["message"] = "bad decimal option: %r" % header["decimal"]
             return result
         svg_flags = ["--decimal", str(decimal)]
+    if header.get("dark", "").strip() == "true":
+        # the "dark: true" key of the JVM tests: --dark-mode (ColorMapper.DARK_MODE)
+        svg_flags = list(svg_flags) + ["--dark-mode"]
 
     source = write_source_copy(puml)
     try:
