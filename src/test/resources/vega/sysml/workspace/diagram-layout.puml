@@ -1,0 +1,7 @@
+---
+output: preproc
+---
+@startuml
+' a saved view with a layout: one sysml_layout pragma per hint, kept for an element not drawn (removed)
+!include_sysml MODEL.sysml StrictDocWorkspace.sysml TRK-STK.sysml STK-001.sysml TRK-SYS.sysml SYS-F-HEATING.sysml SYS-001.sysml SYS-002.sysml TRK-BEH.sysml BEH-001.sysml VIEW-004.sysml diagram=VIEW-004
+@enduml

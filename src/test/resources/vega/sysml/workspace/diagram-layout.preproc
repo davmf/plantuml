@@ -1,0 +1,40 @@
+@startuml
+!pragma layout elk
+hide empty description
+skinparam stateDiagramEdgeLabelStyle node
+!pragma edgeCornerRadius 10
+<style>
+state {
+  .terminate { LineColor transparent; BackgroundColor transparent; FontSize 34; FontColor #B00020; shadowing 0 }
+  .submachine { BackgroundColor #EEF3FF }
+  .StateMachine { BackgroundColor transparent }
+}
+arrow {
+  .primary { LineColor #2E7D32; LineThickness 4 }
+  .secondary { LineColor #1565C0; LineThickness 2 }
+  .exception { LineColor #C62828; LineThickness 1 }
+}
+</style>
+state init <<start>>
+state "Idle" as idle
+state "Heating" as heating {
+  state start <<start>>
+  state "Ramp" as ramp
+  state "Hold" as hold
+  start --> ramp <<primary>>
+  ramp --> hold <<primary>>
+}
+init --> idle <<primary>>
+idle --> heating <<primary>>
+heating --> idle <<secondary>>
+heating --> idle <<exception>>
+!pragma sysml_name init 'BEH-001'::top::init
+!pragma sysml_name idle 'BEH-001'::top::idle
+!pragma sysml_name heating 'BEH-001'::top::heating
+!pragma sysml_name start 'BEH-001'::top::heating::regions::start
+!pragma sysml_name ramp 'BEH-001'::top::heating::regions::ramp
+!pragma sysml_name hold 'BEH-001'::top::heating::regions::hold
+!pragma sysml_layout 'BEH-001'::top::init first
+!pragma sysml_layout 'BEH-001'::top::idle left of 'BEH-001'::top::heating
+!pragma sysml_layout 'BEH-001'::top::removed last
+@enduml

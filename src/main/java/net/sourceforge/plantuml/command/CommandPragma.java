@@ -117,6 +117,10 @@ public class CommandPragma extends SingleLineCommand2<TitledDiagram> {
 			final String[] aliasAndReference = value == null ? new String[0] : value.trim().split("\\s+", 2);
 			if (aliasAndReference.length == 2)
 				system.getPragma().defineSysmlName(aliasAndReference[0], aliasAndReference[1]);
+		} else if (name.equals("sysml_layout")) {
+			// Written by !include_sysml for a saved view with a layout
+			if (value != null && value.trim().isEmpty() == false)
+				system.getPragma().addSysmlLayout(value.trim());
 		} else {
 			system.getPragma().define(name, value);
 

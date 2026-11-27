@@ -39,9 +39,12 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Predicate;
 
 import net.sourceforge.plantuml.sysml.activity.ActProfile;
@@ -125,7 +128,33 @@ public final class SysmlImport {
 			return lines;
 		final List<String> result = new ArrayList<>(diagram.getBefore());
 		result.addAll(lines);
+		result.addAll(staleLayout(diagram, lines));
 		result.addAll(diagram.getAfter());
+		return result;
+	}
+
+	/**
+	 * A warning for each element of the view's layout that the diagram does not
+	 * draw: an element renamed or removed since the layout was saved.
+	 */
+	private static List<String> staleLayout(SysmlDiagramView diagram, List<String> lines) {
+		final String prefix = "!pragma " + SysmlNames.PRAGMA + " ";
+		final Set<String> drawn = new HashSet<>();
+		for (String line : lines)
+			if (line.startsWith(prefix)) {
+				final String[] aliasAndReference = line.substring(prefix.length()).split(" ", 2);
+				if (aliasAndReference.length == 2)
+					drawn.add(aliasAndReference[1]);
+			}
+		final Set<String> stale = new LinkedHashSet<>();
+		for (SysmlLayout.Hint hint : diagram.getLayout().getHints())
+			for (String key : hint.getKeys())
+				if (drawn.contains(key) == false)
+					stale.add(key);
+		final List<String> result = new ArrayList<>();
+		for (String key : stale)
+			result.add("' sysml warning: view " + diagram.getId() + ": the layout names " + key
+					+ ", which the diagram does not draw");
 		return result;
 	}
 

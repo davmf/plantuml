@@ -35,10 +35,13 @@
  */
 package net.sourceforge.plantuml.skin;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -53,6 +56,8 @@ public class Pragma implements WarningHandler {
 	private final Set<Warning> warnings = new LinkedHashSet<>();
 
 	private final Map<String, String> sysmlNames = new HashMap<>();
+
+	private final List<String> sysmlLayout = new ArrayList<>();
 
 	private Pragma() {
 	}
@@ -82,6 +87,19 @@ public class Pragma implements WarningHandler {
 	/** The SysML reference of the element of this alias, or <code>null</code>. */
 	public String getSysmlName(String alias) {
 		return sysmlNames.get(alias);
+	}
+
+	/**
+	 * <code>!pragma sysml_layout &lt;hint&gt;</code>: a layout hint of a saved
+	 * SysML view (see <code>net.sourceforge.plantuml.sysml.SysmlLayout</code>).
+	 */
+	public void addSysmlLayout(String hint) {
+		sysmlLayout.add(hint);
+	}
+
+	/** The layout hints, in the order written. */
+	public List<String> getSysmlLayout() {
+		return Collections.unmodifiableList(sysmlLayout);
 	}
 
 	public boolean isDefine(PragmaKey key) {

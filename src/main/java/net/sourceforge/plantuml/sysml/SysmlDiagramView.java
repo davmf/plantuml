@@ -81,9 +81,10 @@ import java.util.Set;
  * their own root; <code>profile=</code> or <code>view=</code> options that
  * contradict the type are refused.
  * <p>
- * The options of the directive itself win over the view's. The lines of the
- * <code>plantuml</code> metadata attribute (<code>\n</code> separated) are
- * added after the generated source, and the view sets
+ * The options of the directive itself win over the view's. The hints of the
+ * <code>layout</code> metadata attribute (see {@link SysmlLayout}), then the
+ * lines of the <code>plantuml</code> metadata attribute (<code>\n</code>
+ * separated) are added after the generated source, and the view sets
  * <code>$sysml_view</code> and <code>$sysml_viewName</code>.
  * <p>
  * The first segment of an expose is an ID: the short name of an element, or
@@ -101,6 +102,7 @@ public final class SysmlDiagramView {
 	private final List<String> before = new ArrayList<>();
 	private final List<String> after = new ArrayList<>();
 	private final SysmlStandardView.Typed typed;
+	private SysmlLayout layout;
 
 	private SysmlDiagramView(String id, String name, Map<String, String> options, SysmlStandardView.Typed typed) {
 		this.id = id;
@@ -133,6 +135,11 @@ public final class SysmlDiagramView {
 	/** Lines after the generated source: the view's own PlantUML. */
 	public List<String> getAfter() {
 		return Collections.unmodifiableList(after);
+	}
+
+	/** The layout of the view: the hints of its <code>layout</code> metadata attribute. */
+	public SysmlLayout getLayout() {
+		return layout;
 	}
 
 	public String getId() {
@@ -175,6 +182,10 @@ public final class SysmlDiagramView {
 				result, typed);
 		diagram.before.add("!$sysml_view = \"" + SysmlText.quote(id) + "\"");
 		diagram.before.add("!$sysml_viewName = \"" + SysmlText.quote(diagram.name) + "\"");
+		diagram.layout = SysmlLayout.parse(SysmlWorkspace.getMetadataValue(view, "DiagramView", "layout"),
+				view.getLocation());
+		for (SysmlLayout.Hint hint : diagram.layout.getHints())
+			diagram.after.add("!pragma " + SysmlLayout.PRAGMA + " " + hint);
 		final String plantuml = SysmlWorkspace.getMetadataValue(view, "DiagramView", "plantuml");
 		if (plantuml != null && plantuml.trim().isEmpty() == false)
 			for (String line : plantuml.split("\n"))
