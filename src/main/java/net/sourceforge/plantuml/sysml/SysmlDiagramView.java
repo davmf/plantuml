@@ -73,6 +73,14 @@ import java.util.Set;
  * </ul>
  * </li>
  * </ul>
+ * A view typed by a standard view definition (<code>view ... : GeneralView</code>,
+ * see {@link SysmlStandardView}) is drawn only by the generators of that
+ * view, and its <code>expose</code>s imply accordingly: a package names the
+ * root of a general view (the requirements, use case or definitions view, by
+ * its filters) and says nothing to the other views, whose profiles find
+ * their own root; <code>profile=</code> or <code>view=</code> options that
+ * contradict the type are refused.
+ * <p>
  * The options of the directive itself win over the view's. The lines of the
  * <code>plantuml</code> metadata attribute (<code>\n</code> separated) are
  * added after the generated source, and the view sets
@@ -92,16 +100,29 @@ public final class SysmlDiagramView {
 	private final Map<String, String> options;
 	private final List<String> before = new ArrayList<>();
 	private final List<String> after = new ArrayList<>();
+	private final SysmlStandardView.Typed typed;
 
-	private SysmlDiagramView(String id, String name, Map<String, String> options) {
+	private SysmlDiagramView(String id, String name, Map<String, String> options, SysmlStandardView.Typed typed) {
 		this.id = id;
 		this.name = name;
 		this.options = options;
+		this.typed = typed;
 	}
 
 	/** The options to draw with: the view's, then the directive's. */
 	public Map<String, String> getOptions() {
 		return Collections.unmodifiableMap(options);
+	}
+
+	/**
+	 * The options to draw with, restricted to the generators of the standard
+	 * view the view is typed by, if any.
+	 */
+	SysmlOptions toSysmlOptions() {
+		final SysmlOptions result = new SysmlOptions(options);
+		if (typed != null)
+			result.restrictTo(typed.getKind(), typed.getGenerators());
+		return result;
 	}
 
 	/** Lines before the generated source: the view variables. */
@@ -147,10 +168,11 @@ public final class SysmlDiagramView {
 			if (ent.getKey().equals(SysmlOptions.DIAGRAM) == false)
 				result.put(ent.getKey(), ent.getValue());
 
-		applyExposes(view, workspace, parsed, result);
+		final SysmlStandardView.Typed typed = SysmlStandardView.resolve(view, parsed);
+		applyExposes(view, workspace, parsed, result, typed);
 
 		final SysmlDiagramView diagram = new SysmlDiagramView(id, view.getName() == null ? id : view.getName(),
-				result);
+				result, typed);
 		diagram.before.add("!$sysml_view = \"" + SysmlText.quote(id) + "\"");
 		diagram.before.add("!$sysml_viewName = \"" + SysmlText.quote(diagram.name) + "\"");
 		final String plantuml = SysmlWorkspace.getMetadataValue(view, "DiagramView", "plantuml");
@@ -209,7 +231,8 @@ public final class SysmlDiagramView {
 	}
 
 	private static void applyExposes(SysmlNode view, SysmlWorkspace workspace, List<SysmlNode> parsed,
-			Map<String, String> result) throws SysmlException {
+			Map<String, String> result, SysmlStandardView.Typed typed) throws SysmlException {
+		final boolean requirements = typed == null || typed.getGenerators().contains("requirements");
 		final List<SysmlNode> packages = new ArrayList<>();
 		for (SysmlNode member : view.getChildren()) {
 			if (member.isKeyword("expose") == false || member.getValue() == null)
@@ -228,7 +251,7 @@ public final class SysmlDiagramView {
 				packages.add(first);
 				continue;
 			}
-			if (REQUIREMENT_KEYWORDS.contains(first.getKeyword()) && path.size() == 1) {
+			if (requirements && REQUIREMENT_KEYWORDS.contains(first.getKeyword()) && path.size() == 1) {
 				putIfAbsent(result, SysmlOptions.VIEW, "requirements");
 				putIfAbsent(result, "focus", path.get(0));
 				continue;
@@ -239,11 +262,19 @@ public final class SysmlDiagramView {
 		}
 		if (packages.isEmpty())
 			return;
-		putIfAbsent(result, SysmlOptions.VIEW, "requirements");
+		// A package says which elements to draw only to the views; a profile
+		// finds its own root (the state machine...) among the files.
+		if (typed != null && typed.getKind() != SysmlStandardView.GENERAL)
+			return;
+		putIfAbsent(result, SysmlOptions.VIEW, typed == null ? "requirements" : typed.getGenerators().get(0));
 		if (packages.size() == 1) {
 			putIfAbsent(result, SysmlOptions.ROOT, packages.get(0).getName());
 			return;
 		}
+		final String drawnBy = result.get(SysmlOptions.VIEW);
+		if (drawnBy.equals("requirements") == false)
+			throw new SysmlException(view.getLocation() + ": the " + drawnBy
+					+ " view draws one package: expose one package, not " + packages.size());
 		final List<String> names = new ArrayList<>();
 		for (SysmlNode p : packages)
 			names.add(p.getName());

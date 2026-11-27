@@ -120,7 +120,7 @@ public final class SysmlImport {
 				? SysmlDiagramView.expand(parsed, options)
 				: null;
 		final List<String> lines = importParsed(names, parsed,
-				diagram == null ? options : diagram.getOptions(), isFunctionDefined);
+				diagram == null ? new SysmlOptions(options) : diagram.toSysmlOptions(), isFunctionDefined);
 		if (diagram == null)
 			return lines;
 		final List<String> result = new ArrayList<>(diagram.getBefore());
@@ -129,19 +129,21 @@ public final class SysmlImport {
 		return result;
 	}
 
-	private static List<String> importParsed(List<String> names, List<SysmlNode> parsed, Map<String, String> options,
+	private static List<String> importParsed(List<String> names, List<SysmlNode> parsed, SysmlOptions parsedOptions,
 			Predicate<String> isFunctionDefined) throws SysmlException {
-		final SysmlOptions parsedOptions = new SysmlOptions(options);
 		final Description description = describe(parsed, parsedOptions);
 		final Root selected = description.getSelected();
 		if (selected == null) {
+			final String typed = parsedOptions.getStandardView() == null ? ""
+					: " for a " + parsedOptions.getStandardView().getName();
 			if (parsedOptions.getRoot() != null)
-				throw new SysmlException("no diagram root named '" + parsedOptions.getRoot() + "'"
+				throw new SysmlException("no diagram root named '" + parsedOptions.getRoot() + "'" + typed
 						+ (description.roots.isEmpty() ? "" : " (found: " + description.foundList() + ")"));
 			final List<String> expected = new ArrayList<>();
 			for (SysmlProfile profile : selectProfiles(parsedOptions))
 				expected.add("'" + profile.getRootDescription() + "'");
-			throw new SysmlException("no diagram root found (expected " + String.join(", ", expected) + ")");
+			throw new SysmlException(
+					"no diagram root found" + typed + " (expected " + String.join(", ", expected) + ")");
 		}
 		Map<String, List<String>> optionKeys = selected.profile.getOptionKeys();
 		if (VIEWS.contains(selected.profile)) {
@@ -173,7 +175,7 @@ public final class SysmlImport {
 			throws SysmlException {
 		final List<SysmlNode> parsed = parse(names, texts);
 		if (options.containsKey(SysmlOptions.DIAGRAM))
-			options = SysmlDiagramView.expand(parsed, options).getOptions();
+			return describe(parsed, SysmlDiagramView.expand(parsed, options).toSysmlOptions());
 		return describe(parsed, new SysmlOptions(options));
 	}
 
@@ -227,9 +229,12 @@ public final class SysmlImport {
 	private static Description describe(List<SysmlNode> parsed, SysmlOptions options) throws SysmlException {
 		final Description result = new Description();
 		result.diagrams.addAll(SysmlDiagramView.findViews(parsed));
+		// A typed view tries its views only when they have something to draw,
+		// as the fallback does: a view has roots in every file set.
+		final boolean typed = options.getGenerators() != null;
 		for (SysmlProfile profile : selectProfiles(options))
-			addRoots(result, profile, parsed, options, false);
-		if (result.roots.isEmpty() && options.getProfile() == null && options.getView() == null)
+			addRoots(result, profile, parsed, options, typed && VIEWS.contains(profile));
+		if (result.roots.isEmpty() && options.getProfile() == null && options.getView() == null && typed == false)
 			for (String name : FALLBACK_VIEWS)
 				if (addRoots(result, findView(name), parsed, options, true))
 					break;
@@ -356,18 +361,47 @@ public final class SysmlImport {
 		if (view != null) {
 			if (options.getProfile() != null)
 				throw new SysmlException("options profile= and view=" + view.getName() + " cannot be used together");
+			checkAllowed(options, "view=" + view.getName(), view);
 			return Collections.singletonList(view);
 		}
 		final String name = options.getProfile();
-		if (name == null)
-			return PROFILES;
+		if (name == null) {
+			if (options.getGenerators() == null)
+				return PROFILES;
+			final List<SysmlProfile> result = new ArrayList<>();
+			for (String generator : options.getGenerators())
+				result.add(findGenerator(generator));
+			return result;
+		}
 		final List<String> names = new ArrayList<>();
 		for (SysmlProfile profile : PROFILES) {
-			if (profile.getName().equals(name))
+			if (profile.getName().equals(name)) {
+				checkAllowed(options, "profile=" + name, profile);
 				return Collections.singletonList(profile);
+			}
 			names.add(profile.getName());
 		}
 		throw new SysmlException("unknown profile '" + name + "' (expected one of " + names + ")");
+	}
+
+	/** Refuses a profile or view that does not draw the standard view of a typed view. */
+	private static void checkAllowed(SysmlOptions options, String option, SysmlProfile generator)
+			throws SysmlException {
+		final List<String> allowed = options.getGenerators();
+		if (allowed != null && allowed.contains(generator.getName()) == false)
+			throw new SysmlException(option + " does not draw a " + options.getStandardView().getName()
+					+ " (expected " + String.join(", ", allowed) + ")");
+	}
+
+	/** The profile or view of this name. */
+	private static SysmlProfile findGenerator(String name) {
+		final SysmlProfile view = findView(name);
+		if (view != null)
+			return view;
+		for (SysmlProfile profile : PROFILES)
+			if (profile.getName().equals(name))
+				return profile;
+		throw new IllegalStateException("no generator named " + name);
 	}
 
 }

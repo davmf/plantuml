@@ -35,6 +35,7 @@
  */
 package net.sourceforge.plantuml.sysml;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -92,9 +93,33 @@ public final class SysmlOptions {
 	private static final List<String> LAYOUTS = Arrays.asList("elk", "default");
 
 	private final Map<String, String> values;
+	private SysmlStandardView standardView;
+	private List<String> generators;
 
 	public SysmlOptions(Map<String, String> values) {
 		this.values = new LinkedHashMap<>(values);
+	}
+
+	/**
+	 * Draws a view typed by a standard view definition: only these generators
+	 * (profiles and views, by name) may draw it, tried in this order.
+	 */
+	void restrictTo(SysmlStandardView view, List<String> names) {
+		this.standardView = view;
+		this.generators = Collections.unmodifiableList(new ArrayList<>(names));
+	}
+
+	/** The standard view the drawn view is typed by, or <code>null</code>. */
+	public SysmlStandardView getStandardView() {
+		return standardView;
+	}
+
+	/**
+	 * The generators that may draw the diagram, in order, or <code>null</code>
+	 * when any may.
+	 */
+	public List<String> getGenerators() {
+		return generators;
 	}
 
 	/** The root asked for with <code>root=</code> or <code>system=</code>, or <code>null</code>. */

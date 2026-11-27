@@ -271,8 +271,10 @@ public final class SysmlParser {
 			return new SysmlNode(keyword, false, false, null, false, null, Collections.<String>emptyList(),
 					new SysmlValue(body, body), Collections.<String>emptyList(), source, line);
 		}
-		if ("import".equals(keyword) || "alias".equals(keyword) || "expose".equals(keyword)) {
-			// The value is the target as written: Pkg::*, 'SYS-001'::**, Pkg::Elem
+		if ("import".equals(keyword) || "alias".equals(keyword) || "expose".equals(keyword)
+				|| "filter".equals(keyword)) {
+			// The value is the target as written: Pkg::*, 'SYS-001'::**, Pkg::Elem;
+			// for a filter, the whole condition: @SysML::PartUsage or @SysML::PortUsage
 			final String raw = raw(h, i, h.size());
 			final SysmlNode node = new SysmlNode(keyword, false, false, null, false, null,
 					Collections.<String>emptyList(), new SysmlValue(raw, raw), Collections.<String>emptyList(), source,
