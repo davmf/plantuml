@@ -467,11 +467,16 @@ final class ReqWriter extends SysmlWriter {
 		return sb.toString();
 	}
 
-	/** The doc text on one line, cut after {@link #TEXT_LENGTH} characters. */
+	/**
+	 * The first paragraph of the doc text, on one line, cut after
+	 * {@link #TEXT_LENGTH} characters. The paragraphs after it (more text,
+	 * lists, tables) are left to the page of the element.
+	 */
 	static String clean(String doc) {
 		if (doc == null)
 			return null;
-		final String s = doc.replaceAll("\\s+", " ").trim();
+		final String paragraph = doc.trim().split("\\n\\s*\\n", 2)[0];
+		final String s = paragraph.replaceAll("\\s+", " ").trim();
 		if (s.isEmpty())
 			return null;
 		if (s.length() <= TEXT_LENGTH)
