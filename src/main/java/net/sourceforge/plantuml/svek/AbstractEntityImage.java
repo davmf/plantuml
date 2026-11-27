@@ -38,6 +38,9 @@ package net.sourceforge.plantuml.svek;
 import java.util.Objects;
 
 import net.sourceforge.plantuml.abel.Entity;
+import net.sourceforge.plantuml.klimt.UGroup;
+import net.sourceforge.plantuml.klimt.UGroupType;
+import net.sourceforge.plantuml.klimt.drawing.UGraphic;
 import net.sourceforge.plantuml.klimt.color.HColor;
 import net.sourceforge.plantuml.klimt.font.StringBounder;
 import net.sourceforge.plantuml.klimt.shape.TextBlockMemoized;
@@ -63,6 +66,28 @@ public abstract class AbstractEntityImage extends TextBlockMemoized implements I
 	@Override
 	public boolean isHidden() {
 		return entity.isHidden();
+	}
+
+	/**
+	 * For the images that draw no group of their own: starts a group for an
+	 * entity that draws a SysML element (see {@link Entity#getSysmlName()}), so
+	 * that the SVG finds it by its SysML name like the other entities.
+	 *
+	 * @return whether a group was started, for the caller to close it
+	 */
+	protected final boolean startSysmlGroup(UGraphic ug) {
+		final String sysmlName = getEntity().getSysmlName();
+		if (sysmlName == null)
+			return false;
+		final UGroup group = new UGroup(getEntity().getLocation());
+		group.put(UGroupType.CLASS, "entity");
+		group.put(UGroupType.ID, "entity_" + getEntity().getName());
+		group.put(UGroupType.DATA_ENTITY, getEntity().getName());
+		group.put(UGroupType.DATA_UID, getEntity().getUid());
+		group.put(UGroupType.DATA_QUALIFIED_NAME, getEntity().getQuark().getQualifiedName());
+		group.putSysmlName(sysmlName);
+		ug.startGroup(group);
+		return true;
 	}
 
 	protected final Entity getEntity() {

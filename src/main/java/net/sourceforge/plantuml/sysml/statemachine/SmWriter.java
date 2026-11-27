@@ -51,6 +51,7 @@ import net.sourceforge.plantuml.sysml.SysmlNodes;
 import net.sourceforge.plantuml.sysml.SysmlOptions;
 import net.sourceforge.plantuml.sysml.SysmlScope;
 import net.sourceforge.plantuml.sysml.SysmlText;
+import net.sourceforge.plantuml.sysml.SysmlWorkspace;
 import net.sourceforge.plantuml.sysml.SysmlWriter;
 
 /**
@@ -225,6 +226,7 @@ final class SmWriter extends SysmlWriter {
 		final Vertex v = new Vertex(node, c, path);
 		v.name = SysmlNodes.text(model, node, "name", node.getName());
 		v.alias = SysmlText.unique(SysmlText.sanitize(node.getName()), aliases);
+		name(v.alias, node);
 		vertices.register(path, v);
 		byPath.put(String.join("::", path.subList(1, path.size())), v);
 		if (v.is(SmProfile.PSEUDOSTATE)) {
@@ -362,19 +364,20 @@ final class SmWriter extends SysmlWriter {
 		String indent = "";
 		if (within != null) {
 			writeVertex(within, indent);
-			footer(source);
+			footer(source, new SysmlWorkspace(model.getRoots()));
 			return;
 		}
 		if (frame) {
+			final String alias = SysmlText.unique(SysmlText.sanitize(root.getName()), aliases);
+			name(alias, root);
 			out.add("state \"" + SysmlText.call("$sysml_state_label", attributes.get("name"), SmProfile.STATE_MACHINE,
-					"") + "\" as " + SysmlText.unique(SysmlText.sanitize(root.getName()), aliases) + " <<"
-					+ SmProfile.STATE_MACHINE + ">> {");
+					"") + "\" as " + alias + " <<" + SmProfile.STATE_MACHINE + ">> {");
 			indent = "  ";
 		}
 		writeRegions(top, indent);
 		if (frame)
 			out.add("}");
-		footer(source);
+		footer(source, new SysmlWorkspace(model.getRoots()));
 	}
 
 	private void writeLabelFunctions() {

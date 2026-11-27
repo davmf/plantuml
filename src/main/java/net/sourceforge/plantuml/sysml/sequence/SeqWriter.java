@@ -53,6 +53,7 @@ import net.sourceforge.plantuml.sysml.SysmlNodes;
 import net.sourceforge.plantuml.sysml.SysmlOptions;
 import net.sourceforge.plantuml.sysml.SysmlScope;
 import net.sourceforge.plantuml.sysml.SysmlText;
+import net.sourceforge.plantuml.sysml.SysmlWorkspace;
 import net.sourceforge.plantuml.sysml.SysmlWriter;
 
 /**
@@ -191,6 +192,7 @@ final class SeqWriter extends SysmlWriter {
 		l.node = node;
 		l.name = SysmlNodes.text(model, node, "name", node.getName());
 		l.alias = SysmlText.unique(SysmlText.sanitize(node.getName()), aliases);
+		name(l.alias, node);
 		l.actor = "actorParticipant".equals(SysmlNodes.text(model, node, "kind"));
 		final SysmlValueRef represents = ref(node, "represents", path);
 		l.className = represents == null ? "" : SysmlNodes.text(model, represents.node, "name", represents.node.getName());
@@ -388,7 +390,7 @@ final class SeqWriter extends SysmlWriter {
 		for (Lifeline l : lifelines)
 			for (String invariant : l.invariants)
 				out.add("hnote over " + l.alias + " : " + SysmlText.call("$sysml_invariant_label", invariant));
-		footer(source);
+		footer(source, new SysmlWorkspace(model.getRoots()));
 	}
 
 	private static void flatten(List<Fragment> fragments, List<Fragment> result) {

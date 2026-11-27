@@ -303,8 +303,10 @@ final class ReqWriter extends SysmlWriter {
 			if (selected.contains(e))
 				ordered.add(e);
 		ordered.addAll(unresolved);
-		for (Element e : ordered)
+		for (Element e : ordered) {
 			e.alias = SysmlText.unique(SysmlText.sanitize(e.getLabel()), aliases);
+			name(e.alias, e.node);
+		}
 
 		final boolean text = options.getBoolean(ReqView.TEXT, true);
 		if (options.getBoolean(ReqView.PACKAGES, false)) {
@@ -331,7 +333,7 @@ final class ReqWriter extends SysmlWriter {
 			warn(w);
 		if (selected.isEmpty())
 			warn(root == null ? "no requirement found" : "no requirement in " + root.getQualifiedName());
-		footer(source);
+		footer(source, workspace);
 	}
 
 	/** Whether a box shows a constraint, so that its label function is needed. */
@@ -385,8 +387,9 @@ final class ReqWriter extends SysmlWriter {
 		for (Element e : f.elements)
 			writeElement(e, indent, focus, text);
 		for (Frame child : f.children.values()) {
-			out.add(indent + "package \"" + SysmlText.quote(SysmlWorkspace.getTitle(child.node)) + "\" as "
-					+ SysmlText.unique(SysmlText.sanitize("pkg_" + child.qualifiedName), aliases)
+			final String alias = SysmlText.unique(SysmlText.sanitize("pkg_" + child.qualifiedName), aliases);
+			name(alias, child.node);
+			out.add(indent + "package \"" + SysmlText.quote(SysmlWorkspace.getTitle(child.node)) + "\" as " + alias
 					+ " <<package>> {");
 			writeFrame(child, indent + "  ", focus, text);
 			out.add(indent + "}");

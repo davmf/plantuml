@@ -16,4 +16,9 @@ system -> session : Session(u)
 system ->> audit : logEvent(loginSuccess, u)
 user -> system : logout(sessionToken)
 system -> session !! : destroySession
+!pragma sysml_name user TestSequence3::interaction::lifelines::user
+!pragma sysml_name system TestSequence3::interaction::lifelines::system
+!pragma sysml_name auth TestSequence3::interaction::lifelines::auth
+!pragma sysml_name audit TestSequence3::interaction::lifelines::audit
+!pragma sysml_name session TestSequence3::interaction::lifelines::session
 @enduml

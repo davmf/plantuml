@@ -30,11 +30,13 @@ classDiagram {
 }
 </style>
 class "«requirement»\n<b>SYS-001</b>\nBoil time" as SYS_001 <<requirement>> {
-  {field} The kettle shall boil 1 litre in at most 180 s. Measured at 230 V.
+  {field} The kettle shall boil 1 litre in at most 180 s.
   --
   {field} require { boilTime <= 180 }
 }
 class "«requirement»\n<b>SYS-002</b>\nDry boil protection" as SYS_002 <<requirement>> {
   {field} The kettle shall switch off within 5 s when it is empty.
 }
+!pragma sysml_name SYS_001 'SYS-001'
+!pragma sysml_name SYS_002 'SYS-002'
 @enduml

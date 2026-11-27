@@ -30,7 +30,7 @@
       <text fill="#000" font-size="14" textLength="49.787" x="184" y="521.389">weather</text>
     </g>
     <!--entity loose-->
-    <g class="entity" data-qualified-name="loose" data-source-line="1" id="ent0012">
+    <g class="entity" data-qualified-name="loose" data-source-line="1" data-sysml-name="Home::loose" id="ent0012">
       <ellipse cx="52.603" cy="118.527" fill="#FFF8E1" rx="46.603" ry="21.027" style="stroke:#404040;stroke-width:0.5;"/>
       <text fill="#000" font-size="14" textLength="67.725" x="18.741" y="117.67">«use case»</text>
       <text fill="#000" font-size="14" textLength="33.512" x="35.847" y="131.67">loose</text>
@@ -70,7 +70,7 @@
       <text fill="#000" font-size="14" textLength="30.363" x="209.925" y="134.389">goal.</text>
     </g>
     <!--class R_1-->
-    <g class="entity" data-qualified-name="R_1" data-source-line="1" id="ent0016">
+    <g class="entity" data-qualified-name="R_1" data-source-line="1" data-sysml-name="'R-1'" id="ent0016">
       <rect fill="#DCE7F7" height="96" rx="2.5" ry="2.5" style="stroke:#404040;stroke-width:0.5;" width="192.513" x="1446" y="148.5"/>
       <text fill="#000" font-size="14" textLength="82.425" x="1487.438" y="164.389">«requirement</text>
       <text fill="#000" font-size="14" x="1569.863" y="164.389"> </text>
@@ -97,7 +97,7 @@
       <text fill="#000" font-size="14" textLength="76.913" x="1555.6" y="237.389">comfortable.</text>
     </g>
     <!--class R_2-->
-    <g class="entity" data-qualified-name="R_2" data-source-line="1" id="ent0017">
+    <g class="entity" data-qualified-name="R_2" data-source-line="1" data-sysml-name="'R-2'" id="ent0017">
       <rect fill="#DCE7F7" height="160" rx="2.5" ry="2.5" style="stroke:#404040;stroke-width:0.5;" width="285.788" x="1057" y="24.5"/>
       <text fill="#000" font-size="14" textLength="82.425" x="1145.075" y="40.389">«requirement</text>
       <text fill="#000" font-size="14" x="1227.5" y="40.389"> </text>
@@ -171,7 +171,7 @@
       <text fill="#000" font-size="14" x="1129.15" y="177.389">}</text>
     </g>
     <!--class R_3-->
-    <g class="entity" data-qualified-name="R_3" data-source-line="1" id="ent0018">
+    <g class="entity" data-qualified-name="R_3" data-source-line="1" data-sysml-name="'R-3'" id="ent0018">
       <rect fill="#EAF1FB" height="74" rx="2.5" ry="2.5" style="stroke:#404040;stroke-width:0.5;" width="160.663" x="1119.5" y="202.5"/>
       <text fill="#000" font-size="14" textLength="90.213" x="1154.725" y="218.389">«requirement»</text>
       <text fill="#000" font-size="14" font-weight="700" textLength="22.575" x="1188.544" y="232.389">R-3</text>
@@ -190,43 +190,43 @@
       <text fill="#000" font-size="14" textLength="33.425" x="1240.738" y="269.389">case.</text>
     </g>
     <!--class tempLimit-->
-    <g class="entity" data-qualified-name="tempLimit" data-source-line="1" id="ent0019">
+    <g class="entity" data-qualified-name="tempLimit" data-source-line="1" data-sysml-name="Home::ManageClimate::climateGoal::tempLimit" id="ent0019">
       <rect fill="#EAF1FB" height="38" rx="2.5" ry="2.5" style="stroke:#404040;stroke-width:0.5;" width="96.213" x="865" y="85.5"/>
       <text fill="#000" font-size="14" textLength="90.213" x="868" y="101.389">«requirement»</text>
       <text fill="#000" font-size="14" textLength="60.637" x="882.788" y="115.389">tempLimit</text>
     </g>
     <!--entity ManageClimate-->
-    <g class="entity" data-qualified-name="subject_SmartHome.ManageClimate" data-source-line="1" id="ent0005">
+    <g class="entity" data-qualified-name="subject_SmartHome.ManageClimate" data-source-line="1" data-sysml-name="Home::ManageClimate" id="ent0005">
       <ellipse cx="449.557" cy="255.285" fill="#FFF8E1" rx="70.557" ry="22.285" style="stroke:#404040;stroke-width:0.5;"/>
       <text fill="#000" font-size="14" textLength="87.15" x="405.982" y="251.048">«use case def»</text>
       <text fill="#000" font-size="14" textLength="98.087" x="400.514" y="265.048">ManageClimate</text>
     </g>
     <!--entity MeasureTemperature-->
-    <g class="entity" data-qualified-name="subject_SmartHome.MeasureTemperature" data-source-line="1" id="ent0006">
+    <g class="entity" data-qualified-name="subject_SmartHome.MeasureTemperature" data-source-line="1" data-sysml-name="Home::MeasureTemperature" id="ent0006">
       <ellipse cx="714.471" cy="220.419" fill="#FFF8E1" rx="91.471" ry="21.419" style="stroke:#404040;stroke-width:0.5;"/>
       <text fill="#000" font-size="14" textLength="87.15" x="670.896" y="214.889">«use case def»</text>
       <text fill="#000" font-size="14" textLength="134.488" x="647.227" y="228.889">MeasureTemperature</text>
     </g>
     <!--entity NotifyOwner-->
-    <g class="entity" data-qualified-name="subject_SmartHome.NotifyOwner" data-source-line="1" id="ent0007">
+    <g class="entity" data-qualified-name="subject_SmartHome.NotifyOwner" data-source-line="1" data-sysml-name="Home::NotifyOwner" id="ent0007">
       <ellipse cx="714.458" cy="282.264" fill="#FFF8E1" rx="62.958" ry="22.264" style="stroke:#404040;stroke-width:0.5;"/>
       <text fill="#000" font-size="14" textLength="87.15" x="670.883" y="279.532">«use case def»</text>
       <text fill="#000" font-size="14" textLength="77" x="675.958" y="293.532">NotifyOwner</text>
     </g>
     <!--entity Service-->
-    <g class="entity" data-qualified-name="subject_SmartHome.Service" data-source-line="1" id="ent0008">
+    <g class="entity" data-qualified-name="subject_SmartHome.Service" data-source-line="1" data-sysml-name="Home::Service" id="ent0008">
       <ellipse cx="208.903" cy="219.622" fill="#FFF8E1" rx="59.403" ry="21.122" style="stroke:#404040;stroke-width:0.5;"/>
       <text fill="#000" font-size="14" textLength="87.15" x="165.328" y="218.615">«use case def»</text>
       <text fill="#000" font-size="14" textLength="46.725" x="185.541" y="232.615">Service</text>
     </g>
     <!--entity eveningCooling-->
-    <g class="entity" data-qualified-name="subject_SmartHome.eveningCooling" data-source-line="1" id="ent0009">
+    <g class="entity" data-qualified-name="subject_SmartHome.eveningCooling" data-source-line="1" data-sysml-name="Home::eveningCooling" id="ent0009">
       <ellipse cx="209.163" cy="280.581" fill="#FFF8E1" rx="67.163" ry="21.581" style="stroke:#404040;stroke-width:0.5;"/>
       <text fill="#000" font-size="14" textLength="67.725" x="175.301" y="275.298">«use case»</text>
       <text fill="#000" font-size="14" textLength="96.688" x="160.819" y="289.298">eveningCooling</text>
     </g>
     <!--entity WaterPlants-->
-    <g class="entity" data-qualified-name="subject_Garden.WaterPlants" data-source-line="1" id="ent0011">
+    <g class="entity" data-qualified-name="subject_Garden.WaterPlants" data-source-line="1" data-sysml-name="Home::WaterPlants" id="ent0011">
       <ellipse cx="449.34" cy="484.726" fill="#FFF8E1" rx="62.84" ry="22.226" style="stroke:#404040;stroke-width:0.5;"/>
       <text fill="#000" font-size="14" textLength="87.15" x="405.765" y="482.049">«use case def»</text>
       <text fill="#000" font-size="14" textLength="76.213" x="411.233" y="496.049">WaterPlants</text>

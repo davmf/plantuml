@@ -119,6 +119,7 @@ public class EntityImageState extends EntityImageStateCommon {
 		group.put(UGroupType.DATA_ENTITY, getEntity().getName());
 		group.put(UGroupType.DATA_UID, getEntity().getUid());
 		group.put(UGroupType.DATA_QUALIFIED_NAME, getEntity().getQuark().getQualifiedName());
+		group.putSysmlName(getEntity().getSysmlName());
 		ug.startGroup(group);
 		if (url != null)
 			ug.startUrl(url);

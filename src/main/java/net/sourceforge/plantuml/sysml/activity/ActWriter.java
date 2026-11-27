@@ -51,6 +51,7 @@ import net.sourceforge.plantuml.sysml.SysmlNodes;
 import net.sourceforge.plantuml.sysml.SysmlOptions;
 import net.sourceforge.plantuml.sysml.SysmlScope;
 import net.sourceforge.plantuml.sysml.SysmlText;
+import net.sourceforge.plantuml.sysml.SysmlWorkspace;
 import net.sourceforge.plantuml.sysml.SysmlWriter;
 
 /**
@@ -100,7 +101,7 @@ final class ActWriter extends SysmlWriter {
 	private final SysmlNode root;
 	private final SysmlOptions options;
 	private final SysmlScope<Element> scope = new SysmlScope<>();
-	private final Map<SysmlNode, Element> byNode = new HashMap<>();
+	private final Map<SysmlNode, Element> byNode = new LinkedHashMap<>();
 	private final List<Element> nodes = new ArrayList<>();
 	private final List<Element> regions = new ArrayList<>();
 	private final List<Element> topPartitions = new ArrayList<>();
@@ -277,8 +278,10 @@ final class ActWriter extends SysmlWriter {
 
 		String indent = "";
 		if (options.isFrame()) {
+			final String alias = SysmlText.unique(SysmlText.sanitize(root.getName()), aliases);
+			name(alias, root);
 			out.add("rectangle \"" + SysmlText.call("$sysml_activity_label", attributes.get("name")) + "\" as "
-					+ SysmlText.unique(SysmlText.sanitize(root.getName()), aliases) + " <<Activity>> {");
+					+ alias + " <<Activity>> {");
 			indent = "  ";
 		}
 		for (Element p : topPartitions)
@@ -288,7 +291,9 @@ final class ActWriter extends SysmlWriter {
 			out.add("}");
 		for (Object[] edge : edges)
 			writeEdge((SysmlNode) edge[0], (List<String>) edge[1]);
-		footer(source);
+		for (Element e : byNode.values())
+			name(e.alias, e.node);
+		footer(source, new SysmlWorkspace(model.getRoots()));
 	}
 
 	private void writeLabelFunctions() {

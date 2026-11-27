@@ -63,4 +63,52 @@ A1_J2 -- W3_P1 <<Mate>>
 G1_X1 -- A2_J2 <<Cable>> : W2
 A3_J2 -- E1_X1 <<Cable>> : W5
 A2_J3 -- A1_J1 <<Cable>> : W6
+!pragma sysml_name weatherStation TestInterconnect3::weatherStation
+!pragma sysml_name G2 TestInterconnect3::weatherStation::G2
+!pragma sysml_name G2_X1 TestInterconnect3::weatherStation::G2::X1
+!pragma sysml_name G2_X2 TestInterconnect3::weatherStation::G2::X2
+!pragma sysml_name E1 TestInterconnect3::weatherStation::E1
+!pragma sysml_name E1_X1 TestInterconnect3::weatherStation::E1::X1
+!pragma sysml_name B1 TestInterconnect3::weatherStation::B1
+!pragma sysml_name B1_X1 TestInterconnect3::weatherStation::B1::X1
+!pragma sysml_name B2 TestInterconnect3::weatherStation::B2
+!pragma sysml_name B2_X1 TestInterconnect3::weatherStation::B2::X1
+!pragma sysml_name B3 TestInterconnect3::weatherStation::B3
+!pragma sysml_name B3_X1 TestInterconnect3::weatherStation::B3::X1
+!pragma sysml_name W1 TestInterconnect3::weatherStation::W1
+!pragma sysml_name W1_P1 TestInterconnect3::weatherStation::W1::P1
+!pragma sysml_name W1_P2 TestInterconnect3::weatherStation::W1::P2
+!pragma sysml_name W1_P3 TestInterconnect3::weatherStation::W1::P3
+!pragma sysml_name W4 TestInterconnect3::weatherStation::W4
+!pragma sysml_name W4_P1 TestInterconnect3::weatherStation::W4::P1
+!pragma sysml_name W4_P2 TestInterconnect3::weatherStation::W4::P2
+!pragma sysml_name W4_P3 TestInterconnect3::weatherStation::W4::P3
+!pragma sysml_name W4_P4 TestInterconnect3::weatherStation::W4::P4
+!pragma sysml_name A5 TestInterconnect3::weatherStation::A5
+!pragma sysml_name A1 TestInterconnect3::weatherStation::A5::A1
+!pragma sysml_name A1_J1 TestInterconnect3::weatherStation::A5::A1::J1
+!pragma sysml_name A1_J2 TestInterconnect3::weatherStation::A5::A1::J2
+!pragma sysml_name A1_J3 TestInterconnect3::weatherStation::A5::A1::J3
+!pragma sysml_name A1_J4 TestInterconnect3::weatherStation::A5::A1::J4
+!pragma sysml_name A2 TestInterconnect3::weatherStation::A5::A2
+!pragma sysml_name A2_J1 TestInterconnect3::weatherStation::A5::A2::J1
+!pragma sysml_name A2_J2 TestInterconnect3::weatherStation::A5::A2::J2
+!pragma sysml_name A2_J3 TestInterconnect3::weatherStation::A5::A2::J3
+!pragma sysml_name A3 TestInterconnect3::weatherStation::A5::A3
+!pragma sysml_name A3_J1 TestInterconnect3::weatherStation::A5::A3::J1
+!pragma sysml_name A3_J2 TestInterconnect3::weatherStation::A5::A3::J2
+!pragma sysml_name G1 TestInterconnect3::weatherStation::A5::G1
+!pragma sysml_name G1_X1 TestInterconnect3::weatherStation::A5::G1::X1
+!pragma sysml_name W2 TestInterconnect3::weatherStation::A5::W2
+!pragma sysml_name W2_P1 TestInterconnect3::weatherStation::A5::W2::P1
+!pragma sysml_name W2_P2 TestInterconnect3::weatherStation::A5::W2::P2
+!pragma sysml_name W3 TestInterconnect3::weatherStation::A5::W3
+!pragma sysml_name W3_P1 TestInterconnect3::weatherStation::A5::W3::P1
+!pragma sysml_name W3_P2 TestInterconnect3::weatherStation::A5::W3::P2
+!pragma sysml_name W5 TestInterconnect3::weatherStation::A5::W5
+!pragma sysml_name W5_P1 TestInterconnect3::weatherStation::A5::W5::P1
+!pragma sysml_name W5_P2 TestInterconnect3::weatherStation::A5::W5::P2
+!pragma sysml_name W6 TestInterconnect3::weatherStation::A5::W6
+!pragma sysml_name W6_P1 TestInterconnect3::weatherStation::A5::W6::P1
+!pragma sysml_name W6_P2 TestInterconnect3::weatherStation::A5::W6::P2
 @enduml

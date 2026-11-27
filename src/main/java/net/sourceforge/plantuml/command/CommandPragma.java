@@ -112,6 +112,11 @@ public class CommandPragma extends SingleLineCommand2<TitledDiagram> {
 				final StringTokenizer st = new StringTokenizer(value);
 				system.getSkinParam().setSvgSize(st.nextToken(), st.nextToken());
 			}
+		} else if (name.equals("sysml_name")) {
+			// Written by !include_sysml, after the elements it draws
+			final String[] aliasAndReference = value == null ? new String[0] : value.trim().split("\\s+", 2);
+			if (aliasAndReference.length == 2)
+				system.getPragma().defineSysmlName(aliasAndReference[0], aliasAndReference[1]);
 		} else {
 			system.getPragma().define(name, value);
 

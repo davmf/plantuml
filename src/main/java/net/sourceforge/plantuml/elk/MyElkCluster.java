@@ -42,6 +42,8 @@ import net.sourceforge.plantuml.core.DiagramType;
 import net.sourceforge.plantuml.decoration.symbol.USymbol;
 import net.sourceforge.plantuml.decoration.symbol.USymbols;
 import net.sourceforge.plantuml.elk.proxy.graph.ElkNode;
+import net.sourceforge.plantuml.klimt.UGroup;
+import net.sourceforge.plantuml.klimt.UGroupType;
 import net.sourceforge.plantuml.klimt.UStroke;
 import net.sourceforge.plantuml.klimt.UTranslate;
 import net.sourceforge.plantuml.klimt.color.HColor;
@@ -121,6 +123,17 @@ public class MyElkCluster {
 		HColor borderColor = group.getColors().getColor(ColorType.LINE);
 		if (borderColor == null)
 			borderColor = style.value(PName.LineColor).asColor(skinParam.getIHtmlColorSet());
+		// A cluster of !include_sysml is a group of the SVG, like the entities,
+		// so that a host finds it by its SysML name; other clusters draw as before.
+		final String sysmlName = group.getSysmlName();
+		if (sysmlName != null) {
+			final UGroup uGroup = new UGroup(group.getLocation());
+			uGroup.put(UGroupType.CLASS, "cluster");
+			uGroup.put(UGroupType.DATA_ENTITY, group.getName());
+			uGroup.put(UGroupType.DATA_QUALIFIED_NAME, group.getQuark().getQualifiedName());
+			uGroup.putSysmlName(sysmlName);
+			ug.startGroup(uGroup);
+		}
 		decoration.drawU(ug.apply(UTranslate.point(corner)), backColor, borderColor, shadowing, roundCorner,
 				skinParam.getHorizontalAlignment(AlignmentParam.packageTitleAlignment, null, false, null),
 				skinParam.getStereotypeAlignment(), 0);
@@ -131,6 +144,8 @@ public class MyElkCluster {
 		final double titleX = corner.getX() + (elkNode.getWidth() - titleDim.getWidth()) / 2;
 		final double titleY = corner.getY() - titleDim.getHeight() - titleGap;
 		title.drawU(ug.apply(new UTranslate(titleX, titleY)));
+		if (sysmlName != null)
+			ug.closeGroup();
 
 //			// Print a simple rectangle right now
 //			ug.apply(HColorUtils.BLACK).apply(UStroke.withThickness(1.5)).apply(new UTranslate(corner)).draw(rect);

@@ -50,4 +50,11 @@ SYS_002 <.. controller <<satisfy>> : «satisfy»
 SW_002 <.. missingUnit <<satisfy>> : «satisfy»
 controller <.. landing <<allocate>> : «allocate»
 SW_001 <.. TC_002 <<verify>> : «verify»
+!pragma sysml_name SYS_002 'SYS-002'
+!pragma sysml_name SW_001 'SW-001'
+!pragma sysml_name SW_002 'SW-002'
+!pragma sysml_name Logging DroneRequirements::Software::Logging
+!pragma sysml_name controller 'CONF-1'::controller
+!pragma sysml_name landing DroneDesign::landing
+!pragma sysml_name TC_002 'TC-002'
 @enduml

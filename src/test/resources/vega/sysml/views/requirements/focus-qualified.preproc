@@ -34,4 +34,7 @@ class "«verification»\nRun 2026-01-12" as Run_2026_01_12 <<verification>>
 class "«verification»\nRun 2026-02-03" as Run_2026_02_03 <<verification>>
 TC_001 <|-- Run_2026_01_12 <<subsets>> : «subsets»
 TC_001 <|-- Run_2026_02_03 <<subsets>> : «subsets»
+!pragma sysml_name TC_001 'TC-001'
+!pragma sysml_name Run_2026_01_12 DroneTests::'Run 2026-01-12'
+!pragma sysml_name Run_2026_02_03 DroneTests::'Run 2026-02-03'
 @enduml

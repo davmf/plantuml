@@ -17,4 +17,9 @@ harness "A1.J1–B1.X1" [bundle=auto] {
   A1_J1_c1 -- B1_X1_c1
   A1_J1_c3 -- B1_X1_c3
 }
+!pragma sysml_name ncSystem NcPair::ncSystem
+!pragma sysml_name A1 NcPair::ncSystem::A1
+!pragma sysml_name A1_J1 NcPair::ncSystem::A1::J1
+!pragma sysml_name B1 NcPair::ncSystem::B1
+!pragma sysml_name B1_X1 NcPair::ncSystem::B1::X1
 @enduml

@@ -44,4 +44,14 @@ state "AuthoriseDriver" as authoriseDriverSm <<StateMachine>> {
   offlineWhitelist --> xpOk <<secondary>> : [tokenOnWhitelist] / flagDeferredBilling()
   offlineWhitelist --> xpNo <<exception>> : [else] / showTryLater()
 }
+!pragma sysml_name epFull AuthoriseDriverStateMachine::authoriseDriverSm::top::epFull
+!pragma sysml_name epCached AuthoriseDriverStateMachine::authoriseDriverSm::top::epCached
+!pragma sysml_name xpOk AuthoriseDriverStateMachine::authoriseDriverSm::top::xpOk
+!pragma sysml_name xpNo AuthoriseDriverStateMachine::authoriseDriverSm::top::xpNo
+!pragma sysml_name driverStart AuthoriseDriverStateMachine::authoriseDriverSm::top::driverStart
+!pragma sysml_name initialisingReader AuthoriseDriverStateMachine::authoriseDriverSm::top::initialisingReader
+!pragma sysml_name awaitingCredential AuthoriseDriverStateMachine::authoriseDriverSm::top::awaitingCredential
+!pragma sysml_name validatingToken AuthoriseDriverStateMachine::authoriseDriverSm::top::validatingToken
+!pragma sysml_name offlineWhitelist AuthoriseDriverStateMachine::authoriseDriverSm::top::offlineWhitelist
+!pragma sysml_name authoriseDriverSm AuthoriseDriverStateMachine::authoriseDriverSm
 @enduml

@@ -45,9 +45,11 @@ import java.util.function.Predicate;
 
 import net.sourceforge.plantuml.sysml.SysmlException;
 import net.sourceforge.plantuml.sysml.SysmlModel;
+import net.sourceforge.plantuml.sysml.SysmlNames;
 import net.sourceforge.plantuml.sysml.SysmlNode;
 import net.sourceforge.plantuml.sysml.SysmlOptions;
 import net.sourceforge.plantuml.sysml.SysmlProfile;
+import net.sourceforge.plantuml.sysml.SysmlWorkspace;
 
 /**
  * InterconnectProfile: an <code>InterconnectSystem</code> drawn as a component
@@ -95,7 +97,8 @@ public final class IcProfile implements SysmlProfile {
 		values.put(SysmlOptions.SYSTEM, root.getQualifiedName());
 		final IcOptions parsed = IcOptions.parse(values);
 		final InterconnectModel interconnect = InterconnectModel.build(model, parsed.getSystem());
-		return InterconnectPlantUml.generate(interconnect, parsed, source, isFunctionDefined);
+		return InterconnectPlantUml.generate(interconnect, parsed, source, isFunctionDefined,
+				SysmlNames.reference(new SysmlWorkspace(model.getRoots()), interconnect.getSystemNode()));
 	}
 
 }

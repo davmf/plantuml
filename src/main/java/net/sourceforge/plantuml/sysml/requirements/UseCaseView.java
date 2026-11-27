@@ -48,6 +48,7 @@ import net.sourceforge.plantuml.sysml.SysmlModel;
 import net.sourceforge.plantuml.sysml.SysmlNode;
 import net.sourceforge.plantuml.sysml.SysmlOptions;
 import net.sourceforge.plantuml.sysml.SysmlProfile;
+import net.sourceforge.plantuml.sysml.SysmlWorkspace;
 
 /**
  * <code>view=usecases</code>: plain SysML v2 use cases drawn as a use case
@@ -106,7 +107,7 @@ public final class UseCaseView implements SysmlProfile {
 	public List<String> generate(SysmlModel model, SysmlNode root, SysmlOptions options, String source,
 			Predicate<String> isFunctionDefined) throws SysmlException {
 		final UseCaseWriter writer = new UseCaseWriter(new ReqModel(model), options.getRoot() == null ? null : root,
-				options, isFunctionDefined);
+				new SysmlWorkspace(model.getRoots()), options, isFunctionDefined);
 		writer.run(source);
 		return writer.getLines();
 	}

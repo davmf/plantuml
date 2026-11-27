@@ -12,4 +12,11 @@ rectangle "main\n<size:10>SYS-TINY</size>" as main <<InterconnectSystem>> {
 }
 A1_J1 -- H1_X1 <<Mate>> <<direct>>
 A1 ..> H1 <<UnitLink>> <<power>> : power
+!pragma sysml_name main Tiny::main
+!pragma sysml_name A1 Tiny::main::A1
+!pragma sysml_name A1_J1 Tiny::main::A1::J1
+!pragma sysml_name A1_J2 Tiny::main::A1::J2
+!pragma sysml_name A1_J3 Tiny::main::A1::J3
+!pragma sysml_name H1 Tiny::main::H1
+!pragma sysml_name H1_X1 Tiny::main::H1::X1
 @enduml

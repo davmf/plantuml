@@ -68,6 +68,7 @@ public abstract class PortableSvgDocument {
 		case CLASS:
 		case DATA_SOURCE_LINE:
 		case DATA_QUALIFIED_NAME:
+		case DATA_SYSML_NAME:
 		case DATA_ENTITY_UID:
 		case DATA_VISIBILITY_MODIFIER:
 		case DATA_LINK_TYPE:

@@ -32,4 +32,5 @@ classDiagram {
 class "«requirement»\n<b>SYS-001.1</b>\nBattery capacity" as SYS_001_1 <<requirement>> <<focus>> {
   {field} The battery shall store at least 90 Wh.
 }
+!pragma sysml_name SYS_001_1 'SYS-001.1'
 @enduml

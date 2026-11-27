@@ -198,3 +198,19 @@ each other. Callbacks cannot stop the engine: a failure with no `onError` (`unde
 reported with `console.error` without calling `onError` for the same request. Only sequence
 diagrams are used, so the page does not load `viz-global.js`.
 `node check-render-queue.js target=...`.
+
+## check-sysml-names.js
+
+Checks that the SVG of a SysML view names the elements it draws, with the elkjs layout that hosts
+such as StrictDoc use. `!include_sysml` writes `!pragma sysml_name <alias> <reference>` for each
+element it draws, and the SVG has the reference, in the form of an `expose` of a saved view
+(`'BEH-001'::top::heating`), as `data-sysml-name` on the element's group (see `SysmlNames`).
+The views are those of the kettle workspace of `vega/sysml/workspace`:
+
+- the boxes of a requirements view, the states and composite state of a state view, and the
+  packages of a packages view (clusters, drawn by `MyElkCluster`) carry their references;
+- each named group draws something;
+- a diagram that is not from `!include_sysml` has no `data-sysml-name`.
+
+The PlantUML text of the views is made by the engine under test in Node (`sysmlToPlantUml`
+needs no DOM), then rendered in the page. `node check-sysml-names.js target=...`.

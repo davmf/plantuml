@@ -38,4 +38,6 @@ class "«requirement»\n<b>SW-002</b>\nLandingController" as SW_002 <<requiremen
 class "«requirement»\nSYS-003" as SYS_003 <<requirement>> <<unresolved>>
 SYS_002 <.. SW_002 <<derive>> : «derive»
 SYS_003 <.. SW_002 <<derive>> : «derive»
+!pragma sysml_name SYS_002 'SYS-002'
+!pragma sysml_name SW_002 'SW-002'
 @enduml

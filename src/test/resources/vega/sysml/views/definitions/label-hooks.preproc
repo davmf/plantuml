@@ -22,4 +22,8 @@ package "VehicleModel" as VehicleModel <<package>> {
 }
 Vehicle *-- Engine : engine
 Engine +-- Start
+!pragma sysml_name Vehicle VehicleModel::Vehicle
+!pragma sysml_name Engine VehicleModel::Engine
+!pragma sysml_name Start VehicleModel::Engine::Start
+!pragma sysml_name VehicleModel VehicleModel
 @enduml

@@ -78,5 +78,29 @@ A1_J2 -- W2_P1 <<Mate>>
 A1_J3 -- W3_P1 <<Mate>>
 W3_P2 -- B1_J1 <<Mate>>
 W2_P2 -- M1_X1 <<Mate>>
+!pragma sysml_name pumpSystem TestInterconnect1::pumpSystem
+!pragma sysml_name G1 TestInterconnect1::pumpSystem::G1
+!pragma sysml_name G1_X1 TestInterconnect1::pumpSystem::G1::X1
+!pragma sysml_name A1 TestInterconnect1::pumpSystem::A1
+!pragma sysml_name A1_J1 TestInterconnect1::pumpSystem::A1::J1
+!pragma sysml_name A1_J2 TestInterconnect1::pumpSystem::A1::J2
+!pragma sysml_name A1_J3 TestInterconnect1::pumpSystem::A1::J3
+!pragma sysml_name H1 TestInterconnect1::pumpSystem::H1
+!pragma sysml_name H1_X1 TestInterconnect1::pumpSystem::H1::X1
+!pragma sysml_name B1 TestInterconnect1::pumpSystem::B1
+!pragma sysml_name B1_J1 TestInterconnect1::pumpSystem::B1::J1
+!pragma sysml_name A2 TestInterconnect1::pumpSystem::A2
+!pragma sysml_name M1 TestInterconnect1::pumpSystem::A2::M1
+!pragma sysml_name M1_X1 TestInterconnect1::pumpSystem::A2::M1::X1
+!pragma sysml_name W2 TestInterconnect1::pumpSystem::A2::W2
+!pragma sysml_name W2_P1 TestInterconnect1::pumpSystem::A2::W2::P1
+!pragma sysml_name W2_P2 TestInterconnect1::pumpSystem::A2::W2::P2
+!pragma sysml_name W1 TestInterconnect1::pumpSystem::W1
+!pragma sysml_name W1_P1 TestInterconnect1::pumpSystem::W1::P1
+!pragma sysml_name W1_P2 TestInterconnect1::pumpSystem::W1::P2
+!pragma sysml_name W1_P3 TestInterconnect1::pumpSystem::W1::P3
+!pragma sysml_name W3 TestInterconnect1::pumpSystem::W3
+!pragma sysml_name W3_P1 TestInterconnect1::pumpSystem::W3::P1
+!pragma sysml_name W3_P2 TestInterconnect1::pumpSystem::W3::P2
 title pumpSystem SYS-PUMP-01 rev A
 @enduml

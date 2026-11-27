@@ -44,6 +44,8 @@ public enum UGroupType {
 	TITLE,
 	DATA_ENTITY,
 	DATA_QUALIFIED_NAME,
+	/** The SysML element drawn (see net.sourceforge.plantuml.sysml.SysmlNames). */
+	DATA_SYSML_NAME,
 	DATA_ENTITY_1,
 	DATA_ENTITY_2,
 	DATA_ENTITY_UID,

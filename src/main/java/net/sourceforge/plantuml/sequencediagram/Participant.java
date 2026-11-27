@@ -203,6 +203,7 @@ public class Participant implements SpecificBackcolorable, WithStyle, AsciiBlock
 		final UGroup group = new UGroup(location);
 		group.put(UGroupType.CLASS, "participant participant-tail");
 		group.put(UGroupType.DATA_QUALIFIED_NAME, code);
+		group.putSysmlName(pragma.getSysmlName(code));
 		group.put(UGroupType.DATA_PARTICIPANT, code);
 		group.put(UGroupType.DATA_ENTITY_UID, uid);
 		group.put(UGroupType.DATA_UID, uid + "-tail");
@@ -214,6 +215,7 @@ public class Participant implements SpecificBackcolorable, WithStyle, AsciiBlock
 		final UGroup group = new UGroup(location);
 		group.put(UGroupType.CLASS, "participant participant-head");
 		group.put(UGroupType.DATA_QUALIFIED_NAME, code);
+		group.putSysmlName(pragma.getSysmlName(code));
 		group.put(UGroupType.DATA_PARTICIPANT, code);
 		group.put(UGroupType.DATA_ENTITY_UID, uid);
 		group.put(UGroupType.DATA_UID, uid + "-head");
@@ -225,6 +227,7 @@ public class Participant implements SpecificBackcolorable, WithStyle, AsciiBlock
 		group.put(UGroupType.CLASS, "participant-lifeline");
 		group.put(UGroupType.DATA_UID, uid + "-lifeline");
 		group.put(UGroupType.DATA_QUALIFIED_NAME, code);
+		group.putSysmlName(pragma.getSysmlName(code));
 		group.put(UGroupType.DATA_PARTICIPANT, code);
 		group.put(UGroupType.DATA_ENTITY_UID, uid);
 		return group;

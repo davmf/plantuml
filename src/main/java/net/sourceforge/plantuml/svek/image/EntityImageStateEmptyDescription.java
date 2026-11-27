@@ -72,6 +72,13 @@ public class EntityImageStateEmptyDescription extends EntityImageStateCommon {
 	}
 
 	final public void drawU(UGraphic ug) {
+		final boolean grouped = startSysmlGroup(ug);
+		drawShape(ug);
+		if (grouped)
+			ug.closeGroup();
+	}
+
+	private void drawShape(UGraphic ug) {
 		if (url != null)
 			ug.startUrl(url);
 

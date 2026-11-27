@@ -40,7 +40,7 @@ package "System requirements" as pkg_TRK_SYS <<package>> {
   }
   package "Heating" as pkg_SYS_F_HEATING <<package>> {
     class "«requirement»\n<b>SYS-001</b>\nBoil time" as SYS_001 <<requirement>> {
-      {field} The kettle shall boil 1 litre in at most 180 s. Measured at 230 V.
+      {field} The kettle shall boil 1 litre in at most 180 s.
       --
       {field} require { boilTime <= 180 }
     }
@@ -48,4 +48,10 @@ package "System requirements" as pkg_TRK_SYS <<package>> {
 }
 STK_001 <.. SYS_001 <<dependency>> : «dependency»
 STK_001 <.. SYS_002 <<dependency>> : «dependency»
+!pragma sysml_name STK_001 'STK-001'
+!pragma sysml_name SYS_001 'SYS-001'
+!pragma sysml_name SYS_002 'SYS-002'
+!pragma sysml_name pkg_TRK_STK 'TRK-STK'
+!pragma sysml_name pkg_TRK_SYS 'TRK-SYS'
+!pragma sysml_name pkg_SYS_F_HEATING 'SYS-F-HEATING'
 @enduml

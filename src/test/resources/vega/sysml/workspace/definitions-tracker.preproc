@@ -12,4 +12,7 @@ package "Power" as HW_F_POWER <<package>> {
   class "Base" as Base <<part def>>
 }
 Base *-- Heater : heater
+!pragma sysml_name Heater 'HW-001'
+!pragma sysml_name Base 'HW-002'
+!pragma sysml_name HW_F_POWER 'HW-F-POWER'
 @enduml

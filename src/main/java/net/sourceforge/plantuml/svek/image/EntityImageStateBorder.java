@@ -86,6 +86,13 @@ public class EntityImageStateBorder extends AbstractEntityImageBorder {
 	}
 
 	final public void drawU(UGraphic ug) {
+		final boolean grouped = startSysmlGroup(ug);
+		drawShape(ug);
+		if (grouped)
+			ug.closeGroup();
+	}
+
+	private void drawShape(UGraphic ug) {
 		final TextBlock desc = getDesc();
 		double y = 0;
 		final XDimension2D dimDesc = desc.calculateDimension(ug.getStringBounder());

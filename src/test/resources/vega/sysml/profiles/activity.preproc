@@ -39,4 +39,18 @@ pickAll_outputColl --> packShipment <<objectFlow>>
 packShipment --> shipOrder <<controlFlow>>
 shippingRegion --> cancelOrder <<interruptFlow>> : ↯
 cancelOrder --> refundCustomer <<controlFlow>>
+!pragma sysml_name receiveOrder TestActivity3::activity::rootActions::receiveOrder
+!pragma sysml_name pickItem TestActivity3::activity::rootActions::pickItem
+!pragma sysml_name packShipment TestActivity3::activity::rootActions::packShipment
+!pragma sysml_name shipOrder TestActivity3::activity::rootActions::shipOrder
+!pragma sysml_name cancelOrder TestActivity3::activity::rootActions::cancelOrder
+!pragma sysml_name refundCustomer TestActivity3::activity::rootActions::refundCustomer
+!pragma sysml_name lineItems TestActivity3::activity::objectNodes::lineItems
+!pragma sysml_name pickedItems TestActivity3::activity::objectNodes::pickedItems
+!pragma sysml_name pickAll TestActivity3::activity::expansionRegions::pickAll
+!pragma sysml_name pickAll_inputColl TestActivity3::activity::expansionRegions::pickAll::inputCollections::inputColl
+!pragma sysml_name pickAll_outputColl TestActivity3::activity::expansionRegions::pickAll::outputCollections::outputColl
+!pragma sysml_name eachItem TestActivity3::activity::expansionRegions::pickAll::inputElements::eachItem
+!pragma sysml_name pickedItem TestActivity3::activity::expansionRegions::pickAll::outputElements::pickedItem
+!pragma sysml_name shippingRegion TestActivity3::activity::interruptibleRegions::shippingRegion
 @enduml

@@ -8,4 +8,6 @@ system --> user : sessionToken
 else !credentialsValid
 system --> user : AuthenticationError
 end
+!pragma sysml_name user TestSequence2::interaction::lifelines::user
+!pragma sysml_name system TestSequence2::interaction::lifelines::system
 @enduml

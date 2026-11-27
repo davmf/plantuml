@@ -49,6 +49,7 @@ import net.sourceforge.plantuml.sysml.SysmlException;
 import net.sourceforge.plantuml.sysml.SysmlNode;
 import net.sourceforge.plantuml.sysml.SysmlOptions;
 import net.sourceforge.plantuml.sysml.SysmlText;
+import net.sourceforge.plantuml.sysml.SysmlWorkspace;
 import net.sourceforge.plantuml.sysml.SysmlWriter;
 import net.sourceforge.plantuml.sysml.requirements.ReqModel.Element;
 import net.sourceforge.plantuml.sysml.requirements.ReqModel.Relation;
@@ -74,6 +75,7 @@ final class UseCaseWriter extends SysmlWriter {
 
 	private final ReqModel model;
 	private final SysmlNode root;
+	private final SysmlWorkspace workspace;
 	private final SysmlOptions options;
 	private final Set<String> aliases = new HashSet<>();
 
@@ -108,9 +110,11 @@ final class UseCaseWriter extends SysmlWriter {
 	 * @param root the package to draw, or <code>null</code> for the whole file
 	 *             set
 	 */
-	UseCaseWriter(ReqModel model, SysmlNode root, SysmlOptions options, Predicate<String> isFunctionDefined) {
+	UseCaseWriter(ReqModel model, SysmlNode root, SysmlWorkspace workspace, SysmlOptions options,
+			Predicate<String> isFunctionDefined) {
 		super(isFunctionDefined);
 		this.model = model;
+		this.workspace = workspace;
 		this.root = root;
 		this.options = options;
 	}
@@ -277,8 +281,10 @@ final class UseCaseWriter extends SysmlWriter {
 			actor.alias = SysmlText.unique(SysmlText.sanitize(actor.getLabel()), aliases);
 		for (Party subject : subjects.values())
 			subject.alias = SysmlText.unique(SysmlText.sanitize("subject_" + subject.getLabel()), aliases);
-		for (Element useCase : useCases)
+		for (Element useCase : useCases) {
 			useCase.alias = SysmlText.unique(SysmlText.sanitize(useCase.getLabel()), aliases);
+			name(useCase.alias, useCase.node);
+		}
 		for (Map.Entry<String, String> ent : unresolved.entrySet())
 			ent.setValue(SysmlText.unique(SysmlText.sanitize(ent.getKey()), aliases));
 		if (withRequirements)
@@ -289,8 +295,10 @@ final class UseCaseWriter extends SysmlWriter {
 							useCase.getLabel() + "_" + (objective.getName() == null ? "objective" : objective.getName())),
 							aliases));
 			}
-		for (Element requirement : drawnRequirements)
+		for (Element requirement : drawnRequirements) {
 			requirement.alias = SysmlText.unique(SysmlText.sanitize(requirement.getLabel()), aliases);
+			name(requirement.alias, requirement.node);
+		}
 
 		header(source, "usecases", root == null ? "" : root.getName(), Collections.<String, String>emptyMap());
 		defaultFunction("$sysml_element_label", "$id, $name, $kind", //
@@ -374,7 +382,7 @@ final class UseCaseWriter extends SysmlWriter {
 			warn(w);
 		if (useCases.isEmpty())
 			warn(root == null ? "no use case found" : "no use case in " + root.getQualifiedName());
-		footer(source);
+		footer(source, workspace);
 	}
 
 	/** The name the use case gives the actor: <code>owner</code> for <code>actor owner : HomeOwner</code>. */

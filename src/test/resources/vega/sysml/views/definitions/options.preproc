@@ -39,4 +39,26 @@ Engine +-- Start
 note top of FuelPort : Where the fuel {liquid} comes in.
 note top of Vehicle : Anything with wheels.\nAbstract: see Car and Truck.
 note top of MassLimit : The vehicle mass shall not exceed the limit.
+!pragma sysml_name FuelPort VehicleModel::Interfaces::FuelPort
+!pragma sysml_name Cap VehicleModel::Interfaces::Cap
+!pragma sysml_name Fuel VehicleModel::Interfaces::Fuel
+!pragma sysml_name FuelLine VehicleModel::Interfaces::FuelLine
+!pragma sysml_name Colour VehicleModel::Colour
+!pragma sysml_name Range VehicleModel::Range
+!pragma sysml_name Dimensions VehicleModel::Dimensions
+!pragma sysml_name Vehicle VehicleModel::Vehicle
+!pragma sysml_name Car VehicleModel::Car
+!pragma sysml_name Trailer VehicleModel::Car::Trailer
+!pragma sysml_name Truck VehicleModel::Truck
+!pragma sysml_name Engine VehicleModel::Engine
+!pragma sysml_name Start VehicleModel::Engine::Start
+!pragma sysml_name Wheel VehicleModel::Wheel
+!pragma sysml_name Person VehicleModel::Person
+!pragma sysml_name Cap_2 VehicleModel::Cap
+!pragma sysml_name Key VehicleModel::Key
+!pragma sysml_name MassLimit VehicleModel::MassLimit
+!pragma sysml_name Bolt VehicleModel::Parts::Bolt
+!pragma sysml_name VehicleModel VehicleModel
+!pragma sysml_name Interfaces VehicleModel::Interfaces
+!pragma sysml_name Parts VehicleModel::Parts
 @enduml

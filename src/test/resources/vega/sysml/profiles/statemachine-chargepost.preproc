@@ -164,4 +164,56 @@ outOfService --> serviceMode <<exception>> : technicianAuthenticated
 outOfService --> decommissioned <<exception>> : decommissionCommand / wipeCredentials()
 inService --> hardStop <<exception>> : emergencyStopPressed / openContactors(); ventCoolant()
 serviceMode --> hardStop <<exception>> : emergencyStopPressed / openContactors()
+!pragma sysml_name lifetimeStart ChargePostStateMachine::chargePostSm::top::lifetimeStart
+!pragma sysml_name hardStop ChargePostStateMachine::chargePostSm::top::hardStop
+!pragma sysml_name decommissioned ChargePostStateMachine::chargePostSm::top::decommissioned
+!pragma sysml_name poweringUp ChargePostStateMachine::chargePostSm::top::poweringUp
+!pragma sysml_name serviceMode ChargePostStateMachine::chargePostSm::top::serviceMode
+!pragma sysml_name outOfService ChargePostStateMachine::chargePostSm::top::outOfService
+!pragma sysml_name inService ChargePostStateMachine::chargePostSm::top::inService
+!pragma sysml_name inServiceStart ChargePostStateMachine::chargePostSm::top::inService::regions::inServiceRegion::inServiceStart
+!pragma sysml_name serviceHistory ChargePostStateMachine::chargePostSm::top::inService::regions::inServiceRegion::serviceHistory
+!pragma sysml_name waitingForDriver ChargePostStateMachine::chargePostSm::top::inService::regions::inServiceRegion::waitingForDriver
+!pragma sysml_name authorising ChargePostStateMachine::chargePostSm::top::inService::regions::inServiceRegion::authorising
+!pragma sysml_name authFull ChargePostStateMachine::chargePostSm::top::inService::regions::inServiceRegion::authorising::entryPoints::authFull
+!pragma sysml_name authCached ChargePostStateMachine::chargePostSm::top::inService::regions::inServiceRegion::authorising::entryPoints::authCached
+!pragma sysml_name authOk ChargePostStateMachine::chargePostSm::top::inService::regions::inServiceRegion::authorising::exitPoints::authOk
+!pragma sysml_name authNo ChargePostStateMachine::chargePostSm::top::inService::regions::inServiceRegion::authorising::exitPoints::authNo
+!pragma sysml_name pickProfile ChargePostStateMachine::chargePostSm::top::inService::regions::inServiceRegion::pickProfile
+!pragma sysml_name retryOrBlock ChargePostStateMachine::chargePostSm::top::inService::regions::inServiceRegion::retryOrBlock
+!pragma sysml_name cardBlocked ChargePostStateMachine::chargePostSm::top::inService::regions::inServiceRegion::cardBlocked
+!pragma sysml_name suspended ChargePostStateMachine::chargePostSm::top::inService::regions::inServiceRegion::suspended
+!pragma sysml_name chargeSession ChargePostStateMachine::chargePostSm::top::inService::regions::inServiceRegion::chargeSession
+!pragma sysml_name deliveringEnergyFork ChargePostStateMachine::chargePostSm::top::inService::regions::inServiceRegion::chargeSession::regions::chargeSessionRegion::deliveringEnergyFork
+!pragma sysml_name chargeSessionJoin ChargePostStateMachine::chargePostSm::top::inService::regions::inServiceRegion::chargeSession::regions::chargeSessionRegion::chargeSessionJoin
+!pragma sysml_name chargeSessionStart ChargePostStateMachine::chargePostSm::top::inService::regions::inServiceRegion::chargeSession::regions::chargeSessionRegion::chargeSessionStart
+!pragma sysml_name chargeSessionHistory ChargePostStateMachine::chargePostSm::top::inService::regions::inServiceRegion::chargeSession::regions::chargeSessionRegion::chargeSessionHistory
+!pragma sysml_name chargeSessionEnd ChargePostStateMachine::chargePostSm::top::inService::regions::inServiceRegion::chargeSession::regions::chargeSessionRegion::chargeSessionEnd
+!pragma sysml_name powerDelivery ChargePostStateMachine::chargePostSm::top::inService::regions::inServiceRegion::chargeSession::regions::chargeSessionRegion::powerDelivery
+!pragma sysml_name powerDeliveryStart ChargePostStateMachine::chargePostSm::top::inService::regions::inServiceRegion::chargeSession::regions::chargeSessionRegion::powerDelivery::regions::powerDeliveryRegion::powerDeliveryStart
+!pragma sysml_name powerDeliveryEnd ChargePostStateMachine::chargePostSm::top::inService::regions::inServiceRegion::chargeSession::regions::chargeSessionRegion::powerDelivery::regions::powerDeliveryRegion::powerDeliveryEnd
+!pragma sysml_name rampingUp ChargePostStateMachine::chargePostSm::top::inService::regions::inServiceRegion::chargeSession::regions::chargeSessionRegion::powerDelivery::regions::powerDeliveryRegion::rampingUp
+!pragma sysml_name constantVoltage ChargePostStateMachine::chargePostSm::top::inService::regions::inServiceRegion::chargeSession::regions::chargeSessionRegion::powerDelivery::regions::powerDeliveryRegion::constantVoltage
+!pragma sysml_name toppingOff ChargePostStateMachine::chargePostSm::top::inService::regions::inServiceRegion::chargeSession::regions::chargeSessionRegion::powerDelivery::regions::powerDeliveryRegion::toppingOff
+!pragma sysml_name constantCurrent ChargePostStateMachine::chargePostSm::top::inService::regions::inServiceRegion::chargeSession::regions::chargeSessionRegion::powerDelivery::regions::powerDeliveryRegion::constantCurrent
+!pragma sysml_name constantCurrentStart ChargePostStateMachine::chargePostSm::top::inService::regions::inServiceRegion::chargeSession::regions::chargeSessionRegion::powerDelivery::regions::powerDeliveryRegion::constantCurrent::regions::constantCurrentRegion::constantCurrentStart
+!pragma sysml_name fullRate ChargePostStateMachine::chargePostSm::top::inService::regions::inServiceRegion::chargeSession::regions::chargeSessionRegion::powerDelivery::regions::powerDeliveryRegion::constantCurrent::regions::constantCurrentRegion::fullRate
+!pragma sysml_name derated ChargePostStateMachine::chargePostSm::top::inService::regions::inServiceRegion::chargeSession::regions::chargeSessionRegion::powerDelivery::regions::powerDeliveryRegion::constantCurrent::regions::constantCurrentRegion::derated
+!pragma sysml_name throttled ChargePostStateMachine::chargePostSm::top::inService::regions::inServiceRegion::chargeSession::regions::chargeSessionRegion::powerDelivery::regions::powerDeliveryRegion::constantCurrent::regions::constantCurrentRegion::throttled
+!pragma sysml_name cableCooling ChargePostStateMachine::chargePostSm::top::inService::regions::inServiceRegion::chargeSession::regions::chargeSessionRegion::cableCooling
+!pragma sysml_name cableCoolingStart ChargePostStateMachine::chargePostSm::top::inService::regions::inServiceRegion::chargeSession::regions::chargeSessionRegion::cableCooling::regions::cableCoolingRegion::cableCoolingStart
+!pragma sysml_name cableCoolingEnd ChargePostStateMachine::chargePostSm::top::inService::regions::inServiceRegion::chargeSession::regions::chargeSessionRegion::cableCooling::regions::cableCoolingRegion::cableCoolingEnd
+!pragma sysml_name coolantIdle ChargePostStateMachine::chargePostSm::top::inService::regions::inServiceRegion::chargeSession::regions::chargeSessionRegion::cableCooling::regions::cableCoolingRegion::coolantIdle
+!pragma sysml_name coolantRunning ChargePostStateMachine::chargePostSm::top::inService::regions::inServiceRegion::chargeSession::regions::chargeSessionRegion::cableCooling::regions::cableCoolingRegion::coolantRunning
+!pragma sysml_name coolantRunningStart ChargePostStateMachine::chargePostSm::top::inService::regions::inServiceRegion::chargeSession::regions::chargeSessionRegion::cableCooling::regions::cableCoolingRegion::coolantRunning::regions::coolantRunningRegion::coolantRunningStart
+!pragma sysml_name pumpModerate ChargePostStateMachine::chargePostSm::top::inService::regions::inServiceRegion::chargeSession::regions::chargeSessionRegion::cableCooling::regions::cableCoolingRegion::coolantRunning::regions::coolantRunningRegion::pumpModerate
+!pragma sysml_name pumpBoost ChargePostStateMachine::chargePostSm::top::inService::regions::inServiceRegion::chargeSession::regions::chargeSessionRegion::cableCooling::regions::cableCoolingRegion::coolantRunning::regions::coolantRunningRegion::pumpBoost
+!pragma sysml_name finalising ChargePostStateMachine::chargePostSm::top::inService::regions::inServiceRegion::finalising
+!pragma sysml_name releaseFork ChargePostStateMachine::chargePostSm::top::inService::regions::inServiceRegion::finalising::regions::finalisingRegion::releaseFork
+!pragma sysml_name releaseJoin ChargePostStateMachine::chargePostSm::top::inService::regions::inServiceRegion::finalising::regions::finalisingRegion::releaseJoin
+!pragma sysml_name finalisingStart ChargePostStateMachine::chargePostSm::top::inService::regions::inServiceRegion::finalising::regions::finalisingRegion::finalisingStart
+!pragma sysml_name finalisingEnd ChargePostStateMachine::chargePostSm::top::inService::regions::inServiceRegion::finalising::regions::finalisingRegion::finalisingEnd
+!pragma sysml_name unlockingConnector ChargePostStateMachine::chargePostSm::top::inService::regions::inServiceRegion::finalising::regions::finalisingRegion::unlockingConnector
+!pragma sysml_name settlingPayment ChargePostStateMachine::chargePostSm::top::inService::regions::inServiceRegion::finalising::regions::finalisingRegion::settlingPayment
+!pragma sysml_name uploadingRecord ChargePostStateMachine::chargePostSm::top::inService::regions::inServiceRegion::finalising::regions::finalisingRegion::uploadingRecord
 @enduml

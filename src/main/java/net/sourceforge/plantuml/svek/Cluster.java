@@ -344,6 +344,7 @@ public class Cluster implements Moveable {
 		uGroup.put(UGroupType.DATA_ENTITY, group.getName());
 		uGroup.put(UGroupType.DATA_UID, group.getUid());
 		uGroup.put(UGroupType.DATA_QUALIFIED_NAME, group.getQuark().getQualifiedName());
+		uGroup.putSysmlName(group.getSysmlName());
 		ug.startGroup(uGroup);
 
 		final Url url = group.getUrl99();

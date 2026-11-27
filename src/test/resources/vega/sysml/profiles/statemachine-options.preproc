@@ -33,4 +33,19 @@ newCompositeState1 --> newCompositeState2 <<unclassified>>
 newCompositeState1 --> newCompositeState2 <<unclassified>> : event_2
 newCompositeState2 --> newCompositeState1 <<unclassified>>
 newCompositeState2 --> newCompositeState1 <<unclassified>> : event_2
+!pragma sysml_name outerInit TestStateMachine5::sm::top::outerInit
+!pragma sysml_name newCompositeState1 TestStateMachine5::sm::top::newCompositeState1
+!pragma sysml_name init TestStateMachine5::sm::top::newCompositeState1::regions::inner::init
+!pragma sysml_name fin TestStateMachine5::sm::top::newCompositeState1::regions::inner::fin
+!pragma sysml_name newState1 TestStateMachine5::sm::top::newCompositeState1::regions::inner::newState1
+!pragma sysml_name newState2 TestStateMachine5::sm::top::newCompositeState1::regions::inner::newState2
+!pragma sysml_name newCompositeState2 TestStateMachine5::sm::top::newCompositeState2
+!pragma sysml_name init_2 TestStateMachine5::sm::top::newCompositeState2::regions::regionA::init
+!pragma sysml_name fin_2 TestStateMachine5::sm::top::newCompositeState2::regions::regionA::fin
+!pragma sysml_name newState3 TestStateMachine5::sm::top::newCompositeState2::regions::regionA::newState3
+!pragma sysml_name newState4 TestStateMachine5::sm::top::newCompositeState2::regions::regionA::newState4
+!pragma sysml_name init_3 TestStateMachine5::sm::top::newCompositeState2::regions::regionB::init
+!pragma sysml_name fin_3 TestStateMachine5::sm::top::newCompositeState2::regions::regionB::fin
+!pragma sysml_name newState5 TestStateMachine5::sm::top::newCompositeState2::regions::regionB::newState5
+!pragma sysml_name newState6 TestStateMachine5::sm::top::newCompositeState2::regions::regionB::newState6
 @enduml

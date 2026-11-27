@@ -32,4 +32,5 @@ classDiagram {
 class "«requirement def»\nMassRequirement" as MassRequirement <<requirementDef>> {
   {field} The mass shall stay under the limit.
 }
+!pragma sysml_name MassRequirement Parts::MassRequirement
 @enduml

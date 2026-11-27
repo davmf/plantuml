@@ -53,4 +53,11 @@ ManageClimate ..> NotifyOwner <<include>> : «include»
 ManageClimate ..> Missing <<include>> : «include»
 Service --|> ManageClimate <<specializes>> : «specializes»
 eveningCooling ..|> ManageClimate <<definedBy>> : «defined by»
+!pragma sysml_name ManageClimate Home::ManageClimate
+!pragma sysml_name MeasureTemperature Home::MeasureTemperature
+!pragma sysml_name NotifyOwner Home::NotifyOwner
+!pragma sysml_name WaterPlants Home::WaterPlants
+!pragma sysml_name Service Home::Service
+!pragma sysml_name eveningCooling Home::eveningCooling
+!pragma sysml_name loose Home::loose
 @enduml

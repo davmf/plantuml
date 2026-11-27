@@ -45,6 +45,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
 
+import net.sourceforge.plantuml.sysml.SysmlNames;
+
 /**
  * Writes an {@link InterconnectModel} as component diagram source.
  * <p>
@@ -78,6 +80,7 @@ public final class InterconnectPlantUml {
 	private final InterconnectModel model;
 	private final IcOptions options;
 	private final Predicate<String> isFunctionDefined;
+	private String systemReference;
 	private final List<String> out = new ArrayList<>();
 	private final Map<IcConnector, Direction> directions = new HashMap<>();
 	private final Map<IcConnector, String> aliases = new HashMap<>();
@@ -104,9 +107,47 @@ public final class InterconnectPlantUml {
 	 */
 	public static List<String> generate(InterconnectModel model, IcOptions options, String source,
 			Predicate<String> isFunctionDefined) {
+		return generate(model, options, source, isFunctionDefined, null);
+	}
+
+	/**
+	 * @param systemReference the SysML reference of the system (see
+	 *                        {@link SysmlNames}): the diagram gets the
+	 *                        references of the instances and connectors drawn,
+	 *                        its path followed by theirs. None when
+	 *                        <code>null</code>.
+	 */
+	public static List<String> generate(InterconnectModel model, IcOptions options, String source,
+			Predicate<String> isFunctionDefined, String systemReference) {
 		final InterconnectPlantUml writer = new InterconnectPlantUml(model, options, isFunctionDefined);
+		writer.systemReference = systemReference;
 		writer.run(source);
 		return Collections.unmodifiableList(writer.out);
+	}
+
+	/** <code>!pragma sysml_name</code> for the system, its instances and their connectors. */
+	private void writeSysmlNames() {
+		if (systemReference == null)
+			return;
+		final IcInstance system = model.getSystem();
+		sysmlName(system.getAlias(), systemReference);
+		for (IcInstance inst : model.getInstances()) {
+			final String reference = reference(inst);
+			sysmlName(inst.getAlias(), reference);
+			for (IcConnector c : inst.getConnectors())
+				sysmlName(aliases.get(c), reference + "::" + SysmlNames.quote(c.getName()));
+		}
+	}
+
+	private String reference(IcInstance inst) {
+		if (inst.getParent() == null)
+			return systemReference;
+		return reference(inst.getParent()) + "::" + SysmlNames.quote(inst.getName());
+	}
+
+	private void sysmlName(String alias, String reference) {
+		if (alias != null)
+			out.add("!pragma " + SysmlNames.PRAGMA + " " + alias + " " + reference);
 	}
 
 	private boolean physical() {
@@ -150,6 +191,7 @@ public final class InterconnectPlantUml {
 			out.add("}");
 
 		writeConnections();
+		writeSysmlNames();
 		for (String warning : model.getWarnings())
 			out.add("' sysml warning: " + warning);
 		out.add("' ---- end of !include_sysml " + source + " ----");

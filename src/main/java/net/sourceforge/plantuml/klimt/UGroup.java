@@ -59,6 +59,15 @@ public class UGroup {
 		map.put(key, value);
 	}
 
+	/**
+	 * A SysML reference, as written (<code>'BEH-001'::top</code>): the SVG
+	 * writers escape attribute values. Nothing for <code>null</code>.
+	 */
+	public void putSysmlName(String reference) {
+		if (reference != null)
+			map.put(UGroupType.DATA_SYSML_NAME, reference);
+	}
+
 	public static UGroup singletonMap(UGroupType key, String value) {
 		value = fix(value);
 		final UGroup result = new UGroup();

@@ -33,7 +33,7 @@ class "«requirement»\n<b>STK-001</b>\nHot water" as STK_001 <<requirement>> {
   {field} The user needs boiling water within 3 minutes.
 }
 class "«requirement»\n<b>SYS-001</b>\nBoil time" as SYS_001 <<requirement>> <<focus>> {
-  {field} The kettle shall boil 1 litre in at most 180 s. Measured at 230 V.
+  {field} The kettle shall boil 1 litre in at most 180 s.
   --
   {field} require { boilTime <= 180 }
 }
@@ -42,4 +42,7 @@ class "«requirement»\n<b>SYS-002</b>\nDry boil protection" as SYS_002 <<requir
 }
 STK_001 <.. SYS_001 <<dependency>> : «dependency»
 STK_001 <.. SYS_002 <<dependency>> : «dependency»
+!pragma sysml_name STK_001 'STK-001'
+!pragma sysml_name SYS_001 'SYS-001'
+!pragma sysml_name SYS_002 'SYS-002'
 @enduml

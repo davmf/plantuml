@@ -58,4 +58,17 @@ Vehicle *-- "0..1" Cap : spareCap
 Vehicle <|-- Car
 Vehicle <|-- Truck
 MassLimit --> Vehicle : vehicle
+!pragma sysml_name FuelPort VehicleModel::Interfaces::FuelPort
+!pragma sysml_name Colour VehicleModel::Colour
+!pragma sysml_name Dimensions VehicleModel::Dimensions
+!pragma sysml_name Vehicle VehicleModel::Vehicle
+!pragma sysml_name Car VehicleModel::Car
+!pragma sysml_name Truck VehicleModel::Truck
+!pragma sysml_name Engine VehicleModel::Engine
+!pragma sysml_name Wheel VehicleModel::Wheel
+!pragma sysml_name Person VehicleModel::Person
+!pragma sysml_name Cap VehicleModel::Cap
+!pragma sysml_name MassLimit VehicleModel::MassLimit
+!pragma sysml_name VehicleModel VehicleModel
+!pragma sysml_name Interfaces VehicleModel::Interfaces
 @enduml

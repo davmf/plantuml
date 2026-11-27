@@ -46,4 +46,7 @@ HomeOwner -- ManageClimate <<actor>>
 ManageClimate +-- ManageClimate_climateGoal <<objective>>
 ManageClimate_climateGoal +-- tempLimit <<containment>>
 tempLimit ..|> TemperatureRequirement <<definedBy>> : «defined by»
+!pragma sysml_name ManageClimate ClimateDefinitions::ManageClimate
+!pragma sysml_name TemperatureRequirement ClimateDefinitions::TemperatureRequirement
+!pragma sysml_name tempLimit ClimateDefinitions::ManageClimate::climateGoal::tempLimit
 @enduml

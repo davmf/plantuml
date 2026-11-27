@@ -741,6 +741,14 @@ final public class Entity implements SpecificBackcolorable, Hideable, Removeable
 		return getQuark().getName();
 	}
 
+	/**
+	 * The SysML element this entity draws, when <code>!include_sysml</code>
+	 * wrote it (<code>!pragma sysml_name</code>), else <code>null</code>.
+	 */
+	public String getSysmlName() {
+		return diagram == null ? null : diagram.getPragma().getSysmlName(getName());
+	}
+
 	public boolean isAutarkic() {
 		if (getGroupType() == GroupType.PACKAGE)
 			return false;

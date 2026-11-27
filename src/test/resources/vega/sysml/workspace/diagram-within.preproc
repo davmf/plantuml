@@ -22,6 +22,12 @@ state "Heating" as heating {
   start --> ramp <<primary>>
   ramp --> hold <<primary>>
 }
+!pragma sysml_name init 'BEH-001'::top::init
+!pragma sysml_name idle 'BEH-001'::top::idle
+!pragma sysml_name heating 'BEH-001'::top::heating
+!pragma sysml_name start 'BEH-001'::top::heating::regions::start
+!pragma sysml_name ramp 'BEH-001'::top::heating::regions::ramp
+!pragma sysml_name hold 'BEH-001'::top::heating::regions::hold
 note right of ramp : reviewed
 note right of hold : ok
 @enduml

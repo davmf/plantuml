@@ -37,7 +37,9 @@ package net.sourceforge.plantuml.skin;
 
 import java.util.Collection;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
+import java.util.Map;
 import java.util.Set;
 
 import net.sourceforge.plantuml.tikz.LatexEngine;
@@ -49,6 +51,8 @@ public class Pragma implements WarningHandler {
 	private final EnumMap<PragmaKey, String> values = new EnumMap<>(PragmaKey.class);
 
 	private final Set<Warning> warnings = new LinkedHashSet<>();
+
+	private final Map<String, String> sysmlNames = new HashMap<>();
 
 	private Pragma() {
 	}
@@ -64,6 +68,20 @@ public class Pragma implements WarningHandler {
 				value = key.getDefaultValue();
 			values.put(key, value);
 		}
+	}
+
+	/**
+	 * <code>!pragma sysml_name &lt;alias&gt; &lt;reference&gt;</code>: the
+	 * SysML element that the element of this alias draws (see
+	 * <code>net.sourceforge.plantuml.sysml.SysmlNames</code>).
+	 */
+	public void defineSysmlName(String alias, String reference) {
+		sysmlNames.put(alias, reference);
+	}
+
+	/** The SysML reference of the element of this alias, or <code>null</code>. */
+	public String getSysmlName(String alias) {
+		return sysmlNames.get(alias);
 	}
 
 	public boolean isDefine(PragmaKey key) {

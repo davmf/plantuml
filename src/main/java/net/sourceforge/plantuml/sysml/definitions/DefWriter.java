@@ -199,6 +199,7 @@ final class DefWriter extends SysmlWriter {
 		for (SysmlNode n : scope)
 			if (libraries || n.isInLibrary() == false) {
 				final Def def = new Def(n, SysmlText.unique(SysmlText.sanitize(n.getName()), aliases));
+				name(def.alias, n);
 				drawn.put(n, def);
 				defs.add(def);
 			}
@@ -357,13 +358,18 @@ final class DefWriter extends SysmlWriter {
 		if (options.isStyle())
 			writeStyle();
 		// Definitions take the plain names as aliases, packages come second
-		for (Pkg pkg : packages.values())
+		for (Pkg pkg : packages.values()) {
 			pkg.alias = SysmlText.unique(SysmlText.sanitize(pkg.node.getName()), aliases);
+			name(pkg.alias, pkg.node);
+		}
 
 		String indent = "";
 		if (options.isFrame()) {
-			out.add("package \"" + SysmlText.call("$sysml_package_label", name, "frame") + "\" as "
-					+ SysmlText.unique(SysmlText.sanitize(name), aliases) + " <<Frame>> {");
+			final String frame = SysmlText.unique(SysmlText.sanitize(name), aliases);
+			if (isWholeSet() == false)
+				name(frame, root);
+			out.add("package \"" + SysmlText.call("$sysml_package_label", name, "frame") + "\" as " + frame
+					+ " <<Frame>> {");
 			indent = "  ";
 		}
 		writeContents(top, indent);
@@ -376,7 +382,7 @@ final class DefWriter extends SysmlWriter {
 				if (SysmlText.isEmpty(def.node.getDoc()) == false)
 					out.add("note top of " + def.alias + " : " + SysmlText.call("$sysml_doc_label",
 							def.node.getName(), def.node.getDoc().replace("\n", "\\n")));
-		footer(source);
+		footer(source, workspace);
 	}
 
 	/** The root's name; for the whole set, its only top-level package or <code>model</code>. */

@@ -80,6 +80,7 @@ public class EntityImageCircleStart extends AbstractEntityImage {
 		group.put(UGroupType.DATA_ENTITY, getEntity().getName());
 		group.put(UGroupType.DATA_UID, getEntity().getUid());
 		group.put(UGroupType.DATA_QUALIFIED_NAME, getEntity().getQuark().getQualifiedName());
+		group.putSysmlName(getEntity().getSysmlName());
 		ug.startGroup(group);
 		circle.drawU(ug);
 		ug.closeGroup();

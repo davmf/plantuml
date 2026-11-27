@@ -21,4 +21,8 @@ class "FuelLine" as FuelLine <<interface def>> {
 }
 FuelPort *-- Cap : cap
 FuelLine ..> FuelPort : source, target
+!pragma sysml_name FuelPort VehicleModel::Interfaces::FuelPort
+!pragma sysml_name Cap VehicleModel::Interfaces::Cap
+!pragma sysml_name Fuel VehicleModel::Interfaces::Fuel
+!pragma sysml_name FuelLine VehicleModel::Interfaces::FuelLine
 @enduml

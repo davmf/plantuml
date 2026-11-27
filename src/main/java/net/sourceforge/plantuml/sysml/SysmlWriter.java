@@ -37,6 +37,7 @@ package net.sourceforge.plantuml.sysml;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
@@ -55,6 +56,7 @@ public abstract class SysmlWriter {
 
 	protected final List<String> out = new ArrayList<>();
 	private final List<String> warnings = new ArrayList<>();
+	private final Map<String, SysmlNode> named = new LinkedHashMap<>();
 	private final Predicate<String> isFunctionDefined;
 
 	protected SysmlWriter(Predicate<String> isFunctionDefined) {
@@ -81,6 +83,21 @@ public abstract class SysmlWriter {
 		for (Map.Entry<String, String> ent : attributes.entrySet())
 			if (SysmlText.isIdentifier(ent.getKey()) && ent.getValue() != null)
 				out.add("!$sysml_" + ent.getKey() + " = \"" + SysmlText.quote(ent.getValue()) + "\"");
+	}
+
+	/**
+	 * Records that the PlantUML element of this alias draws this model element,
+	 * for {@link SysmlNames}. The footer writes the names.
+	 */
+	protected final void name(String alias, SysmlNode node) {
+		if (alias != null && node != null)
+			named.put(alias, node);
+	}
+
+	/** The footer, after the SysML names of the elements drawn. */
+	protected final void footer(String source, SysmlWorkspace workspace) {
+		out.addAll(SysmlNames.pragmas(workspace, named));
+		footer(source);
 	}
 
 	protected final void footer(String source) {

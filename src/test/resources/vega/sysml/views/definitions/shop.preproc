@@ -16,4 +16,9 @@ package "Shop" as Shop <<package>> {
 }
 Item <|-- Cup
 Cup *-- "0..1" Grip : handle <<port>>
+!pragma sysml_name Size Shop::Size
+!pragma sysml_name Item Shop::Item
+!pragma sysml_name Cup Shop::Cup
+!pragma sysml_name Grip Shop::Grip
+!pragma sysml_name Shop Shop
 @enduml

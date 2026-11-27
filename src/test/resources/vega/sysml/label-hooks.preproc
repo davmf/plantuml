@@ -5,4 +5,9 @@ component "<b>B1</b> PCBAUnit" as B1 <<PCBAUnit>> {
   port "J2 (JST-PH 2P)" as B1_J2 <<male>> <<unmated>>
   port "J3 (JST-PH 2P)" as B1_J3 <<unmated>>
 }
+!pragma sysml_name other Tiny::other
+!pragma sysml_name B1 Tiny::other::B1
+!pragma sysml_name B1_J1 Tiny::other::B1::J1
+!pragma sysml_name B1_J2 Tiny::other::B1::J2
+!pragma sysml_name B1_J3 Tiny::other::B1::J3
 @enduml

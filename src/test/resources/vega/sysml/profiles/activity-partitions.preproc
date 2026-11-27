@@ -34,4 +34,12 @@ takeOrder --> validateCard <<controlFlow>>
 validateCard --> orderQueue <<objectFlow>>
 orderQueue --> pickItems <<objectFlow>>
 pickItems --> shipOrder <<controlFlow>>
+!pragma sysml_name activity TestActivity2::activity
+!pragma sysml_name takeOrder TestActivity2::activity::rootActions::takeOrder
+!pragma sysml_name validateCard TestActivity2::activity::rootActions::validateCard
+!pragma sysml_name pickItems TestActivity2::activity::rootActions::pickItems
+!pragma sysml_name shipOrder TestActivity2::activity::rootActions::shipOrder
+!pragma sysml_name orderQueue TestActivity2::activity::objectNodes::orderQueue
+!pragma sysml_name sales TestActivity2::activity::partitions::sales
+!pragma sysml_name warehouse TestActivity2::activity::partitions::warehouse
 @enduml

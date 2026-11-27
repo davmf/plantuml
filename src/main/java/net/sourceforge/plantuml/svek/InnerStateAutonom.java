@@ -145,6 +145,7 @@ public final class InnerStateAutonom extends TextBlockMemoized implements IEntit
 		group.put(UGroupType.DATA_ENTITY, entity.getName());
 		group.put(UGroupType.DATA_UID, entity.getUid());
 		group.put(UGroupType.DATA_QUALIFIED_NAME, entity.getQuark().getQualifiedName());
+		group.putSysmlName(entity.getSysmlName());
 		ug.startGroup(group);
 
 		if (url != null)

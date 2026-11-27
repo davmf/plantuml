@@ -57,12 +57,18 @@ import net.sourceforge.plantuml.sysml.SysmlNode;
 public final class InterconnectModel {
 
 	private final IcInstance system;
+	private SysmlNode systemNode;
 	private final List<IcConnection> connections = new ArrayList<>();
 	private final List<String> warnings = new ArrayList<>();
 	private final Map<String, String> systemAttributes = new LinkedHashMap<>();
 
 	private InterconnectModel(IcInstance system) {
 		this.system = system;
+	}
+
+	/** The model element of the system drawn. */
+	public SysmlNode getSystemNode() {
+		return systemNode;
 	}
 
 	/** The simple names of the profile types, for {@link SysmlModel}. */
@@ -111,6 +117,7 @@ public final class InterconnectModel {
 		final IcInstance system = new IcInstance(null, selected.getName(), IcCategory.SYSTEM, typeName(feature),
 				selected.getName(), feature.getAttribute("partNumber"), feature.getDoc());
 		final InterconnectModel result = new InterconnectModel(system);
+		result.systemNode = selected;
 		for (Map.Entry<String, String> ent : feature.getAttributes().entrySet())
 			if (ent.getValue() != null)
 				result.systemAttributes.put(ent.getKey(), ent.getValue());

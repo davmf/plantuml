@@ -108,6 +108,13 @@ public class EntityImagePseudoState extends AbstractEntityImage {
 	}
 
 	final public void drawU(UGraphic ug) {
+		final boolean grouped = startSysmlGroup(ug);
+		drawShape(ug);
+		if (grouped)
+			ug.closeGroup();
+	}
+
+	private void drawShape(UGraphic ug) {
 		final UEllipse circle = UEllipse.build(SIZE, SIZE);
 
 		final HColor borderColor = colors.getColor(style, PName.LineColor, getSkinParam().getIHtmlColorSet());
