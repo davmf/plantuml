@@ -214,3 +214,24 @@ The views are those of the kettle workspace of `vega/sysml/workspace`:
 
 The PlantUML text of the views is made by the engine under test in Node (`sysmlToPlantUml`
 needs no DOM), then rendered in the page. `node check-sysml-names.js target=...`.
+
+## check-sysml-layout.js
+
+Checks that the diagram of a saved SysML view follows its layout (the `layout` attribute of its
+`DiagramView` metadata, see `SysmlLayout` and `ElkSysmlLayout`), with elkjs. Each case draws a
+view of the kettle workspace of `vega/sysml/workspace` (and of `profiles/sequence.sysml` and
+`pump.sysml`) with and without hints, and compares the boxes of the elements named by
+`data-sysml-name`:
+
+- along the flow of the layered layout (`above`/`below` going down, `left of`/`right of` going
+  right) an element is drawn in a later layer, also against the edges of the diagram (two
+  trackers whose requirements trace the other way);
+- across the flow, elements of one layer at the top level are drawn in the order of the hints, a
+  cluster against a leaf included; inside a composite state such a hint is left out;
+- `first` and `last` put an element in the first or last layer;
+- `on <side>` puts a port of an interconnection view on that side of its owner;
+- `order` puts the lifelines of a sequence view in that order, the others keeping their places;
+- a hint for an element the diagram does not draw changes nothing, and the hints a view cannot
+  follow (`order` outside a sequence view, anything but `order` in one) refuse it.
+
+`node check-sysml-layout.js target=... [explore]`; `explore` prints the boxes instead.

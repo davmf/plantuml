@@ -142,6 +142,13 @@ class SysmlLayoutTest {
 	}
 
 	@Test
+	void a_hint_the_view_cannot_follow_refuses_the_view() {
+		final SysmlException e = assertThrows(SysmlException.class, () -> drawWithLayout("order SYS-001, SYS-002"));
+		assertEquals("view VIEW-003: layout 'order 'SYS-001', 'SYS-002'': order is for the lifelines of a sequence view",
+				e.getMessage());
+	}
+
+	@Test
 	void a_malformed_layout_refuses_the_view() {
 		final SysmlException e = assertThrows(SysmlException.class, () -> drawWithLayout("SYS-001 near SYS-002"));
 		assertTrue(e.getMessage().startsWith("VIEW-003.sysml:2: layout line 1 'SYS-001 near SYS-002'"),

@@ -74,6 +74,13 @@ import java.util.Locale;
  * <li><code>order A, B, C</code>: the order of the lifelines of a sequence
  * view.</li>
  * </ul>
+ * The diagram follows the hints as far as its layout allows (see
+ * <code>ElkSysmlLayout</code>): an element placed along the flow of the
+ * layered layout (above another when the diagram goes down) is drawn in a
+ * later layer; across the flow, it is ordered against the elements of the same
+ * layer at the top level of the diagram. A sequence view takes only
+ * <code>order</code>, which no other view takes; <code>at</code> is read but
+ * not yet followed.
  */
 public final class SysmlLayout {
 

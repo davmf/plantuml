@@ -75,6 +75,7 @@ import net.sourceforge.plantuml.skin.ColorParam;
 import net.sourceforge.plantuml.skin.PragmaKey;
 import net.sourceforge.plantuml.skin.rose.Rose;
 import net.sourceforge.plantuml.stereo.Stereotype;
+import net.sourceforge.plantuml.sysml.SysmlLayout;
 import net.sourceforge.plantuml.style.ClockwiseTopRightBottomLeft;
 import net.sourceforge.plantuml.teavm.TeaVM;
 import net.sourceforge.plantuml.utils.LineLocation;
@@ -298,9 +299,41 @@ public class SequenceDiagram extends TitledDiagram {
 		return MyCollections.unmodifiableList(events);
 	}
 
+	/**
+	 * The <code>order</code> hints of a saved SysML view
+	 * (<code>!pragma sysml_layout order A, B, C</code>, see {@link SysmlLayout}):
+	 * the participants they name, by their SysML names, take the places they
+	 * hold among the participants in that order. The others stay where they
+	 * are.
+	 */
+	private void applySysmlOrder() {
+		for (String raw : getPragma().getSysmlLayout()) {
+			final SysmlLayout.Hint hint;
+			try {
+				hint = SysmlLayout.parseHint(raw);
+			} catch (IllegalArgumentException e) {
+				continue;
+			}
+			if (hint.getKind() != SysmlLayout.Kind.ORDER)
+				continue;
+			final List<Participant> named = new ArrayList<>();
+			for (String key : hint.getKeys())
+				for (Participant p : participantsList)
+					if (key.equals(getPragma().getSysmlName(p.getCode())) && named.contains(p) == false)
+						named.add(p);
+			final List<Integer> places = new ArrayList<>();
+			for (int i = 0; i < participantsList.size(); i++)
+				if (named.contains(participantsList.get(i)))
+					places.add(i);
+			for (int i = 0; i < places.size(); i++)
+				participantsList.set(places.get(i), named.get(i));
+		}
+	}
+
 	private FileMaker getSequenceDiagramPngMaker(int index, FileFormatOption fileFormatOption) {
 		// We reset the counter for messages
 		this.cpt.set(1);
+		applySysmlOrder();
 
 		if (!TeaVM.isTeaVM()) {
 			final FileFormat fileFormat = fileFormatOption.getFileFormat();

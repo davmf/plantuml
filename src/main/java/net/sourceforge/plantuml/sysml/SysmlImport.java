@@ -123,7 +123,7 @@ public final class SysmlImport {
 				? SysmlDiagramView.expand(parsed, options)
 				: null;
 		final List<String> lines = importParsed(names, parsed,
-				diagram == null ? new SysmlOptions(options) : diagram.toSysmlOptions(), isFunctionDefined);
+				diagram == null ? new SysmlOptions(options) : diagram.toSysmlOptions(), isFunctionDefined, diagram);
 		if (diagram == null)
 			return lines;
 		final List<String> result = new ArrayList<>(diagram.getBefore());
@@ -131,6 +131,28 @@ public final class SysmlImport {
 		result.addAll(staleLayout(diagram, lines));
 		result.addAll(diagram.getAfter());
 		return result;
+	}
+
+	/**
+	 * Refuses the hints of a view's layout that its diagram cannot follow: a
+	 * sequence view orders its lifelines and nothing else, a timing view takes
+	 * no hint, and only a sequence view has lifelines to order.
+	 */
+	private static void checkLayout(SysmlDiagramView diagram, SysmlProfile profile) throws SysmlException {
+		final boolean sequence = profile instanceof SeqProfile;
+		for (SysmlLayout.Hint hint : diagram.getLayout().getHints()) {
+			final boolean order = hint.getKind() == SysmlLayout.Kind.ORDER;
+			final String refused;
+			if (sequence && order == false)
+				refused = "a sequence view takes only order hints (order A, B, C)";
+			else if (sequence == false && profile.isGraphLayout() == false)
+				refused = "the " + profile.getName() + " view takes no layout hint";
+			else if (sequence == false && order)
+				refused = "order is for the lifelines of a sequence view";
+			else
+				continue;
+			throw new SysmlException("view " + diagram.getId() + ": layout '" + hint + "': " + refused);
+		}
 	}
 
 	/**
@@ -159,7 +181,7 @@ public final class SysmlImport {
 	}
 
 	private static List<String> importParsed(List<String> names, List<SysmlNode> parsed, SysmlOptions parsedOptions,
-			Predicate<String> isFunctionDefined) throws SysmlException {
+			Predicate<String> isFunctionDefined, SysmlDiagramView diagram) throws SysmlException {
 		final Description description = describe(parsed, parsedOptions);
 		final Root selected = description.getSelected();
 		if (selected == null) {
@@ -183,6 +205,8 @@ public final class SysmlImport {
 					+ viewNames() + ")");
 		}
 		parsedOptions.check(selected.profile.getName(), optionKeys);
+		if (diagram != null)
+			checkLayout(diagram, selected.profile);
 		final List<String> lines = selected.profile.generate(selected.model, selected.node, parsedOptions,
 				String.join(" ", names), isFunctionDefined);
 		if (selected.profile.isGraphLayout() && parsedOptions.isElk()) {

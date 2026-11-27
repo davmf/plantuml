@@ -176,6 +176,9 @@ public class CucaDiagramFileMakerElk extends CucaDiagramFileMaker {
 	private final Map<Entity, ElkNode> nodes = new LinkedHashMap<Entity, ElkNode>();
 	private final Map<Entity, ElkPort> ports = new LinkedHashMap<Entity, ElkPort>();
 	private final Map<Entity, ElkNode> clusters = new LinkedHashMap<Entity, ElkNode>();
+	private ElkSysmlLayout sysmlLayout;
+	private ElkNode elkRoot;
+	private List<Entity> rootGroups;
 	private final Map<Link, ElkEdge> edges = new LinkedHashMap<Link, ElkEdge>();
 	// Entry and exit points of a composite state: ports on its border
 	private final Map<Entity, ElkPort> borderPorts = new LinkedHashMap<Entity, ElkPort>();
@@ -414,7 +417,8 @@ public class CucaDiagramFileMakerElk extends CucaDiagramFileMaker {
 	}
 
 	private void printAllSubgroups(StringBounder stringBounder, ElkNode cluster, Entity group) {
-		for (Entity g : getChildrenGroups(group)) {
+		final Collection<Entity> groups = cluster == elkRoot ? rootGroups : getChildrenGroups(group);
+		for (Entity g : groups) {
 			if (g.isRemoved())
 				continue;
 
@@ -1301,6 +1305,10 @@ public class CucaDiagramFileMakerElk extends CucaDiagramFileMaker {
 
 	private TextBlock layout(StringBounder stringBounder) {
 		final ElkNode root = ElkGraphUtil.createGraph();
+		this.elkRoot = root;
+		// The layout of a saved SysML view, if any
+		this.sysmlLayout = new ElkSysmlLayout(diagram.getPragma(),
+				diagram.getSkinParam().getRankdir() == Rankdir.LEFT_TO_RIGHT);
 		root.setProperty(CoreOptions.DIRECTION, getElkDirection());
 		root.setProperty(CoreOptions.HIERARCHY_HANDLING, HierarchyHandling.INCLUDE_CHILDREN);
 		root.setProperty(CoreOptions.PORT_CONSTRAINTS, PortConstraints.FIXED_SIDE);
@@ -1309,8 +1317,14 @@ public class CucaDiagramFileMakerElk extends CucaDiagramFileMaker {
 		// After the state spacing: an explicit ranksep or nodesep wins
 		applySpacingTo(root);
 
+		// The top level in the order of the hints of a saved SysML view
+		this.rootGroups = new ArrayList<Entity>(getChildrenGroups(this.root));
+		final List<Entity> rootLeaves = new ArrayList<Entity>(getUnpackagedEntities());
+		if (sysmlLayout.order(rootGroups, rootLeaves))
+			ElkSysmlLayout.keepOrder(root);
+
 		this.printAllSubgroups(stringBounder, root, this.root);
-		this.printEntities(stringBounder, root, getUnpackagedEntities());
+		this.printEntities(stringBounder, root, rootLeaves);
 
 		// `together { ... }` blocks: pin members of a uniformly-source or
 		// uniformly-sink Together to the first or last layer, so each
@@ -1319,6 +1333,7 @@ public class CucaDiagramFileMakerElk extends CucaDiagramFileMaker {
 
 		this.detectJumpers();
 		this.manageAllEdges(stringBounder);
+		this.sysmlLayout.apply(nodes, clusters, ports);
 
 		new RecursiveGraphLayoutEngine().layout(root, new NullElkProgressMonitor());
 
