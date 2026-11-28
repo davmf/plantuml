@@ -36,6 +36,29 @@ public class ElkLabel extends ElkWithProperty {
 		return (String) Reflect.call(obj, "getText");
 	}
 
+	public double getWidth() {
+		final ElkJsonGraph.Label json = json();
+		if (json != null)
+			return json.getWidth();
+		return (Double) Reflect.call(obj, "getWidth");
+	}
+
+	public double getHeight() {
+		final ElkJsonGraph.Label json = json();
+		if (json != null)
+			return json.getHeight();
+		return (Double) Reflect.call(obj, "getHeight");
+	}
+
+	/** Moves the label after the layout, in the frame of its owner's edges. */
+	public void setLocation(double x, double y) {
+		final ElkJsonGraph.Label json = json();
+		if (json != null)
+			json.setLocation(x, y);
+		else
+			Reflect.call2(obj, "setLocation", x, y);
+	}
+
 	public double getX() {
 		final ElkJsonGraph.Label json = json();
 		if (json != null)

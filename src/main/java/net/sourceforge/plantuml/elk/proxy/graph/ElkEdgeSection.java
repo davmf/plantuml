@@ -58,6 +58,26 @@ public class ElkEdgeSection {
 		return (Double) Reflect.call(obj, "getEndY");
 	}
 
+	/**
+	 * Routes the section again after the layout: <code>points</code> are x, y
+	 * pairs, the start, the bend points, then the end.
+	 */
+	@SuppressWarnings("rawtypes")
+	public void setPoints(double[] points) {
+		final ElkJsonGraph.Section json = json();
+		if (json != null) {
+			json.setPoints(points);
+			return;
+		}
+		final int n = points.length / 2;
+		Reflect.call2(obj, "setStartLocation", points[0], points[1]);
+		Reflect.call2(obj, "setEndLocation", points[2 * n - 2], points[2 * n - 1]);
+		((Collection) Reflect.call(obj, "getBendPoints")).clear();
+		for (int i = 1; i < n - 1; i++)
+			Reflect.callStatic2("org.eclipse.elk.graph.util.ElkGraphUtil", "createBendPoint", obj, points[2 * i],
+					points[2 * i + 1]);
+	}
+
 	public Collection<ElkBendPoint> getBendPoints() {
 		final ElkJsonGraph.Section json = json();
 		final Collection<?> internal = json != null ? json.getBendPoints()

@@ -17,6 +17,8 @@
 // - first and last put an element in the first or last layer;
 // - on <side> puts a port on that side of its owner;
 // - order puts the lifelines of a sequence view in that order;
+// - at (x, y) moves an element, with what it holds, the others staying, and
+//   the edges that join it follow it;
 // - a hint for an element the diagram does not draw changes nothing.
 const fs = require('fs');
 const path = require('path');
@@ -76,6 +78,13 @@ const RENDER = { maxTextLength: 400, timeoutMs: 60000 };
 // Where each named element is drawn: its box in the SVG
 const boxes = page => page.evaluate(() => {
   const result = {};
+  // The ends of the drawn edges
+  // The ends of the drawn edges: the paths with no fill outside the elements
+  result.links = [...document.querySelectorAll('#out svg path[fill="#00000000"]')]
+    .filter(p => !p.closest('g[data-sysml-name]')).map(p => {
+    const n = (p.getAttribute('d') || '').match(/-?[0-9.]+/g) || [];
+    return n.length < 4 ? null : [[+n[0], +n[1]], [+n[n.length - 2], +n[n.length - 1]]];
+  }).filter(e => e);
   for (const g of document.querySelectorAll('#out svg g[data-sysml-name]')) {
     const b = g.getBBox();
     result[g.getAttribute('data-sysml-name')] = { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height) };
@@ -116,7 +125,10 @@ const boxes = page => page.evaluate(() => {
     const r = await renderOn(page, text, RENDER);
     if (r.thrown || !r.svg || isErrorImage(r.svg))
       return { error: r.thrown || r.text.slice(0, 200) };
-    return { boxes: await boxes(page) };
+    const b = await boxes(page);
+    const links = b.links;
+    delete b.links;
+    return { boxes: b, links };
   }
 
   const REQS = [kettle, null, ["'SYS-001'"], 'depth=2'];
@@ -127,7 +139,19 @@ const boxes = page => page.evaluate(() => {
   const PUMP = [pump, 'InterconnectionView', ["'TestInterconnect1'"], ''];
   const CASES = { REQS, REQS_H, PACKAGES, STATES, SEQUENCE, PUMP };
 
-  if (explore) {
+  if (explore && args.includes('svg')) {
+    const shot = args.find(a => a.startsWith('png='));
+    const layout = (args.find(a => a.startsWith('layout=')) || 'layout=').slice(7).split('|').filter(l => l);
+    const which = { REQS, PACKAGES, STATES, PUMP }[(args.find(a => a.startsWith('case=')) || 'case=REQS').slice(5)];
+    const text = await lines(which[0](viewText(which[1], which[2], which[3], layout)));
+    const r = await renderOn(page, text, RENDER);
+    if (shot) {
+      await page.locator('#out svg').screenshot({ path: shot.slice(4) });
+      console.log('wrote', shot.slice(4));
+    } else {
+      console.log(r.svg.replace(/<text[^>]*>[^<]*<\/text>/g, '').slice(0, 6000));
+    }
+  } else if (explore) {
     for (const [label, c] of Object.entries(CASES)) {
       const r = await draw(c);
       console.log(label, r.error || JSON.stringify(r.boxes));
@@ -220,6 +244,37 @@ const boxes = page => page.evaluate(() => {
       centre(baseI, A1 + '::J1') < centre(baseI, A1) && centre(baseI, A1 + '::J2') > centre(baseI, A1), why(baseI));
     await expect('interconnection view: J1 on right, J2 on left', PUMP, [`${A1}::J1 on right`, `${A1}::J2 on left`],
       r => centre(r, A1 + '::J1') > centre(r, A1) && centre(r, A1 + '::J2') < centre(r, A1));
+
+    // Pins: a pinned element moves by as much as its pin, the others stay
+    const same = (a, b, names) => names.every(n => JSON.stringify(box(a, n)) === JSON.stringify(box(b, n)));
+    // measured from an element that does not move: the drawing starts at its top left element
+    const moved = (a, b, n, dx, dy, ref) => {
+      const ox = ref ? box(b, ref).x - box(a, ref).x : 0, oy = ref ? box(b, ref).y - box(a, ref).y : 0;
+      return Math.abs(box(b, n).x - box(a, n).x - ox - dx) <= 1 && Math.abs(box(b, n).y - box(a, n).y - oy - dy) <= 1;
+    };
+    // every edge ends on (or next to) a box: the edges of a moved node follow it
+    const ends = r => r.links.every(l => l.every(([x, y]) => Object.values(r.boxes).some(b =>
+      x >= b.x - 12 && x <= b.x + b.w + 12 && y >= b.y - 12 && y <= b.y + b.h + 12)));
+    const p1 = await draw(REQS, [`${S2} at (600, 400)`]);
+    const p2 = await draw(REQS, [`${S2} at (700, 450)`]);
+    check('at: a pinned element moves by as much as its pin', !p1.error && !p2.error && moved(p1, p2, S2, 100, 50), why(p2));
+    check('at: the other elements stay where the layout put them', !p1.error && same(base, p1, [K1, S1]), why(p1));
+    check('at: the edges of the pinned element follow it', !p1.error && p1.links.length > 0 && ends(p1), JSON.stringify(p1.links));
+    check('at: the edges end on the elements without pins too', ends(base), JSON.stringify(base.links));
+    const pStale = await draw(REQS, ["'SYS-999' at (600, 400)"]);
+    check('at: a pin for an element not drawn changes nothing', JSON.stringify(pStale.boxes) === JSON.stringify(base.boxes), why(pStale));
+
+    const c1 = await draw(PACKAGES, [`${T1} at (700, 20)`]);
+    const c2 = await draw(PACKAGES, [`${T1} at (760, 60)`]);
+    check('at: a pinned package moves with what it holds', !c1.error && !c2.error && moved(c1, c2, T1, 60, 40, T2) && moved(c1, c2, K1, 60, 40, T2), why(c2));
+    check('at: the edges into a pinned package follow it', !c1.error && ends(c1), JSON.stringify(c1.links));
+    const H = "'SYS-F-HEATING'";
+    const n1 = await draw(PACKAGES, [`${S1} at (20, 40)`]);
+    const n2 = await draw(PACKAGES, [`${S1} at (60, 70)`]);
+    check('at: an element inside a package is pinned in the frame of the package', !n1.error && !n2.error && moved(n1, n2, S1, 40, 30) && same(n1, n2, [T1, K1]), why(n2));
+    const n3 = await draw(PACKAGES, [`${S1} at (500, 40)`]);
+    check('at: the package grows to hold an element pinned past its side',
+      !n3.error && box(n3, H).w > box(baseP, H).w && box(n3, S1).x + box(n3, S1).w <= box(n3, H).x + box(n3, H).w, why(n3));
 
     check('no unhandled page errors', errors.length === 0, errors.join(' | '));
   }

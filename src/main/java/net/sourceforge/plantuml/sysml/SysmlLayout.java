@@ -79,8 +79,10 @@ import java.util.Locale;
  * layered layout (above another when the diagram goes down) is drawn in a
  * later layer; across the flow, it is ordered against the elements of the same
  * layer at the top level of the diagram. A sequence view takes only
- * <code>order</code>, which no other view takes; <code>at</code> is read but
- * not yet followed.
+ * <code>order</code>, which no other view takes. An element <code>at (x, y)</code>
+ * is moved there after the layout, with what it holds, and the edges that
+ * join it to the rest of the diagram are routed again; the other elements
+ * stay where the layout put them.
  */
 public final class SysmlLayout {
 

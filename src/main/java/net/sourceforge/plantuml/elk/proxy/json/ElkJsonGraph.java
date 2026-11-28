@@ -217,6 +217,12 @@ public final class ElkJsonGraph {
 			return Collections.unmodifiableList(edges);
 		}
 
+		/** Moves a node after the layout (see <code>ElkSysmlLayout</code>). */
+		public void setLocation(double newX, double newY) {
+			this.x = newX;
+			this.y = newY;
+		}
+
 		public void setDimensions(double newWidth, double newHeight) {
 			this.width = newWidth;
 			this.height = newHeight;
@@ -383,13 +389,27 @@ public final class ElkJsonGraph {
 			return y;
 		}
 
+		public double getWidth() {
+			return width;
+		}
+
+		public double getHeight() {
+			return height;
+		}
+
+		/** Moves a label after the layout (see <code>ElkSysmlLayout</code>). */
+		public void setLocation(double newX, double newY) {
+			this.x = newX;
+			this.y = newY;
+		}
+
 	}
 
 	public static final class Section {
 
-		private final Point start;
-		private final Point end;
-		private final List<Point> bendPoints;
+		private Point start;
+		private Point end;
+		private List<Point> bendPoints;
 
 		private Section(Point start, Point end, List<Point> bendPoints) {
 			this.start = start;
@@ -407,6 +427,21 @@ public final class ElkJsonGraph {
 
 		public List<Point> getBendPoints() {
 			return bendPoints;
+		}
+
+		/**
+		 * Routes the section again after the layout (see
+		 * <code>ElkSysmlLayout</code>): <code>points</code> are x, y pairs, the
+		 * start, the bend points, then the end.
+		 */
+		public void setPoints(double[] points) {
+			final int n = points.length / 2;
+			this.start = new Point(points[0], points[1]);
+			this.end = new Point(points[2 * n - 2], points[2 * n - 1]);
+			final List<Point> bends = new ArrayList<Point>();
+			for (int i = 1; i < n - 1; i++)
+				bends.add(new Point(points[2 * i], points[2 * i + 1]));
+			this.bendPoints = Collections.unmodifiableList(bends);
 		}
 
 	}

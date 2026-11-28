@@ -63,6 +63,15 @@ public class ElkNode extends ElkWithProperty {
 		return (Double) Reflect.call(obj, "getHeight");
 	}
 
+	/** Moves the node, relative to its parent, after the layout. */
+	public void setLocation(double x, double y) {
+		final ElkJsonGraph.Node json = json();
+		if (json != null)
+			json.setLocation(x, y);
+		else
+			Reflect.call2(obj, "setLocation", x, y);
+	}
+
 	public void setDimensions(double width, double height) {
 		final ElkJsonGraph.Node json = json();
 		if (json != null)

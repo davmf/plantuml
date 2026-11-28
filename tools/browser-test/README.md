@@ -231,7 +231,12 @@ view of the kettle workspace of `vega/sysml/workspace` (and of `profiles/sequenc
 - `first` and `last` put an element in the first or last layer;
 - `on <side>` puts a port of an interconnection view on that side of its owner;
 - `order` puts the lifelines of a sequence view in that order, the others keeping their places;
+- `at (x, y)` moves an element by as much as its pin, with what it holds (a package and its
+  requirements), relative to its owner (a package grows to hold an element pinned past its side);
+  the other elements stay, and every edge still ends on an element;
 - a hint for an element the diagram does not draw changes nothing, and the hints a view cannot
   follow (`order` outside a sequence view, anything but `order` in one) refuse it.
 
-`node check-sysml-layout.js target=... [explore]`; `explore` prints the boxes instead.
+`node check-sysml-layout.js target=... [explore]`; `explore` prints the boxes instead, and
+`explore svg case=REQS|PACKAGES|STATES|PUMP "layout=<hint>|<hint>" png=<file>` draws one view
+with a layout into a screenshot.

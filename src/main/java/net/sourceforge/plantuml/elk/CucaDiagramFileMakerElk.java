@@ -1336,6 +1336,9 @@ public class CucaDiagramFileMakerElk extends CucaDiagramFileMaker {
 		this.sysmlLayout.apply(nodes, clusters, ports);
 
 		new RecursiveGraphLayoutEngine().layout(root, new NullElkProgressMonitor());
+		// The pins of a saved SysML view: after the layout, before the drawing
+		// reads it
+		this.sysmlLayout.pin(nodes, clusters, ports, edges);
 
 		// Back-fill the Svek Cluster.rectangleArea from ELK-computed
 		// bounds so EntityImagePort.getPortSide and friends work.

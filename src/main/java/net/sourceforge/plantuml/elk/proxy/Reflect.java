@@ -222,6 +222,19 @@ public class Reflect {
 		}
 	}
 
+	public static Object callStatic2(String className, String method, Object arg1, Object arg2, Object arg3) {
+		if (TeaVM.isTeaVM())
+			throw new UnsupportedOperationException(NO_REFLECTION);
+		try {
+			final Class<?> cl = Class.forName(className);
+			final Method m = getStaticMethod(cl, method, 3);
+			return m.invoke(null, arg1, arg2, arg3);
+		} catch (Throwable t) {
+			Logme.error(t);
+			throw new IllegalArgumentException(t);
+		}
+	}
+
 	public static Method getStaticMethod(Class<?> cl, String method, int nbArgs) {
 		if (TeaVM.isTeaVM())
 			throw new UnsupportedOperationException(NO_REFLECTION);
