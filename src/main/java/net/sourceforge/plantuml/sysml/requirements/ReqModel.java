@@ -148,6 +148,12 @@ final class ReqModel {
 	static final String DERIVE = "derive";
 	static final String REFINE = "refine";
 	static final String DEPENDENCY = "dependency";
+	/** <code>#riskControl dependency</code>: the client is a risk control measure of the risk. */
+	static final String CONTROL = "control";
+	/** <code>#cause dependency</code>: the client risk is caused by the supplier. */
+	static final String CAUSE = "cause";
+	/** The kind of a <code>#risk requirement</code>, an ISO 14971 risk record. */
+	static final String RISK = "risk";
 	static final String ALLOCATE = "allocate";
 	static final String DEFINED_BY = "definedBy";
 	static final String SPECIALIZES = "specializes";
@@ -220,8 +226,25 @@ final class ReqModel {
 				&& (node.getName() != null || node.getShortName() != null);
 	}
 
+	/** <code>requirement</code>, <code>verification def</code>... and <code>risk</code> for a <code>#risk requirement</code>. */
 	private static String kindOf(SysmlNode node) {
-		return node.isDefinition() ? node.getKeyword() + " def" : node.getKeyword();
+		final String keyword = node.isKeyword("requirement") && node.getAnnotations().contains("risk") ? RISK
+				: node.getKeyword();
+		return node.isDefinition() ? keyword + " def" : keyword;
+	}
+
+	/** The kind of a <code>dependency</code>, by its metadata prefix. */
+	private static String dependencyKind(SysmlNode node) {
+		final List<String> annotations = node.getAnnotations();
+		if (annotations.contains("derivation"))
+			return DERIVE;
+		if (annotations.contains("refinement"))
+			return REFINE;
+		if (annotations.contains("riskControl"))
+			return CONTROL;
+		if (annotations.contains("cause"))
+			return CAUSE;
+		return DEPENDENCY;
 	}
 
 	private void walk(SysmlNode node, List<String> path, List<SysmlNode> packages, Element owner) {
@@ -240,9 +263,7 @@ final class ReqModel {
 						false));
 				walk(child, path, packages, owner);
 			} else if (child.isKeyword("dependency")) {
-				final String kind = child.getAnnotations().contains("derivation") ? DERIVE
-						: child.getAnnotations().contains("refinement") ? REFINE : DEPENDENCY;
-				pending.add(new Pending(child, path, owner, kind, child.getSources(), child.getTargets(), true,
+				pending.add(new Pending(child, path, owner, dependencyKind(child), child.getSources(), child.getTargets(), true,
 						false));
 			} else if (child.isKeyword("allocate")) {
 				pending.add(new Pending(child, path, owner, ALLOCATE, child.getSources(), child.getTargets(), false,

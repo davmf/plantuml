@@ -53,7 +53,8 @@ import net.sourceforge.plantuml.sysml.SysmlWorkspace;
 /**
  * <code>view=requirements</code>: plain SysML v2 requirements and the
  * relations that trace them (containment, satisfy, verify, derivation,
- * refinement, dependency, allocation, subject and type references), drawn as
+ * refinement, risk control (<code>#riskControl</code>), cause
+ * (<code>#cause</code>), dependency, allocation, subject and type references), drawn as
  * a class diagram around one focused element or for a whole package.
  * <p>
  * The roots are the packages, so <code>root=</code> names one; without it the
