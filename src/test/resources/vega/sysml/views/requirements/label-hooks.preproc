@@ -34,10 +34,10 @@ class "[SYS-002] Low battery landing" as SYS_002 <<requirement>>
 class "[SW-001] BatteryMonitor" as SW_001 <<requirement>> <<focus>>
 class "[] Logging" as Logging <<requirement>>
 class "[TC-002] Battery alarm test" as TC_002 <<verification>>
-SYS_002 <.. SW_001 <<derive>> : derive
-SW_001 <.. Logging <<dependency>> : dependency
-SYS_001 <.. SW_001 <<derive>> : derive
-SW_001 <.. TC_002 <<verify>> : verify
+SYS_002 <.. SW_001 <<derive>> : derives_from
+SW_001 <.. Logging <<dependency>> : depends_on
+SYS_001 <.. SW_001 <<derive>> : derives_from
+SW_001 <.. TC_002 <<verify>> : verifies
 !pragma sysml_name SYS_001 'SYS-001'
 !pragma sysml_name SYS_002 'SYS-002'
 !pragma sysml_name SW_001 'SW-001'

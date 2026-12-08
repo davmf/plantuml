@@ -40,8 +40,8 @@ class "«requirement»\n<b>SYS-001</b>\nBoil time" as SYS_001 <<requirement>> <<
 class "«requirement»\n<b>SYS-002</b>\nDry boil protection" as SYS_002 <<requirement>> {
   {field} The kettle shall switch off within 5 s when it is empty.
 }
-STK_001 <.. SYS_001 <<dependency>> : «dependency»
-STK_001 <.. SYS_002 <<dependency>> : «dependency»
+STK_001 <.. SYS_001 <<dependency>> : «depends_on»
+STK_001 <.. SYS_002 <<dependency>> : «depends_on»
 !pragma sysml_name STK_001 'STK-001'
 !pragma sysml_name SYS_001 'SYS-001'
 !pragma sysml_name SYS_002 'SYS-002'

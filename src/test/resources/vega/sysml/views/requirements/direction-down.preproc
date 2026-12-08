@@ -43,13 +43,13 @@ class "«part»\ncontroller" as controller <<part>>
 class "«action»\nlanding" as landing <<action>>
 class "«verification»\n<b>TC-002</b>\nBattery alarm test" as TC_002 <<verification>>
 class "missingUnit" as missingUnit <<unresolved>>
-SYS_002 <.. SW_001 <<derive>> : «derive»
-SYS_002 <.. SW_002 <<derive>> : «derive»
-SW_001 <.. Logging <<dependency>> : «dependency»
-SYS_002 <.. controller <<satisfy>> : «satisfy»
-SW_002 <.. missingUnit <<satisfy>> : «satisfy»
-controller <.. landing <<allocate>> : «allocate»
-SW_001 <.. TC_002 <<verify>> : «verify»
+SYS_002 <.. SW_001 <<derive>> : «derives_from»
+SYS_002 <.. SW_002 <<derive>> : «derives_from»
+SW_001 <.. Logging <<dependency>> : «depends_on»
+SYS_002 <.. controller <<satisfy>> : «satisfies»
+SW_002 <.. missingUnit <<satisfy>> : «satisfies»
+controller <.. landing <<allocate>> : «allocates_to»
+SW_001 <.. TC_002 <<verify>> : «verifies»
 !pragma sysml_name SYS_002 'SYS-002'
 !pragma sysml_name SW_001 'SW-001'
 !pragma sysml_name SW_002 'SW-002'

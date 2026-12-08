@@ -58,11 +58,11 @@ class "«requirement»\nLogging" as Logging <<requirement>>
 SYS_001 +-- SYS_001_1 <<containment>>
 SYS_001 +-- SYS_001_2 <<containment>>
 RD_1 <|.. SAF_001 <<definedBy>> : «defined by»
-SYS_002 <.. SW_001 <<derive>> : «derive»
-SYS_002 <.. SW_002 <<derive>> : «derive»
-SAF_001 <.. SW_003 <<refine>> : «refine»
-SW_001 <.. Logging <<dependency>> : «dependency»
-SYS_001 <.. SW_001 <<derive>> : «derive»
+SYS_002 <.. SW_001 <<derive>> : «derives_from»
+SYS_002 <.. SW_002 <<derive>> : «derives_from»
+SAF_001 <.. SW_003 <<refine>> : «refines»
+SW_001 <.. Logging <<dependency>> : «depends_on»
+SYS_001 <.. SW_001 <<derive>> : «derives_from»
 !pragma sysml_name RD_1 'RD-1'
 !pragma sysml_name SYS_001 'SYS-001'
 !pragma sysml_name SYS_001_1 'SYS-001.1'

@@ -46,8 +46,8 @@ package "System requirements" as pkg_TRK_SYS <<package>> {
     }
   }
 }
-STK_001 <.. SYS_001 <<dependency>> : «dependency»
-STK_001 <.. SYS_002 <<dependency>> : «dependency»
+STK_001 <.. SYS_001 <<dependency>> : «depends_on»
+STK_001 <.. SYS_002 <<dependency>> : «depends_on»
 !pragma sysml_name STK_001 'STK-001'
 !pragma sysml_name SYS_001 'SYS-001'
 !pragma sysml_name SYS_002 'SYS-002'

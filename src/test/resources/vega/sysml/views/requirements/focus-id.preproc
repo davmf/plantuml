@@ -47,11 +47,11 @@ class "«verification def»\n<b>TC-001</b>\nHover endurance test" as TC_001 <<ve
 SYS_001 +-- SYS_001_1 <<containment>>
 SYS_001 +-- SYS_001_2 <<containment>>
 SurveyDrone <.. SYS_001 <<subject>> : «subject»
-SYS_001 <.. SW_001 <<derive>> : «derive»
+SYS_001 <.. SW_001 <<derive>> : «derives_from»
 SurveyDrone <|.. CONF_1 <<definedBy>> : «defined by»
-SYS_001 <.. CONF_1 <<satisfy>> : «satisfy»
+SYS_001 <.. CONF_1 <<satisfy>> : «satisfies»
 CONF_1 <.. TC_001 <<subject>> : «subject»
-SYS_001 <.. TC_001 <<verify>> : «verify»
+SYS_001 <.. TC_001 <<verify>> : «verifies»
 !pragma sysml_name SYS_001 'SYS-001'
 !pragma sysml_name SYS_001_1 'SYS-001.1'
 !pragma sysml_name SYS_001_2 'SYS-001.2'

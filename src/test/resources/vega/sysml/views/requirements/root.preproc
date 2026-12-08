@@ -49,14 +49,14 @@ class "«requirement»\nLogging" as Logging <<requirement>>
 class "«verification»\n<b>TC-002</b>\nBattery alarm test" as TC_002 <<verification>>
 class "«requirement»\nSYS-003" as SYS_003 <<requirement>> <<unresolved>>
 class "missingUnit" as missingUnit <<unresolved>>
-SYS_002 <.. SW_001 <<derive>> : «derive»
-SYS_002 <.. SW_002 <<derive>> : «derive»
-SYS_003 <.. SW_002 <<derive>> : «derive»
-SAF_001 <.. SW_003 <<refine>> : «refine»
-SW_001 <.. Logging <<dependency>> : «dependency»
-SYS_001 <.. SW_001 <<derive>> : «derive»
-SW_002 <.. missingUnit <<satisfy>> : «satisfy»
-SW_001 <.. TC_002 <<verify>> : «verify»
+SYS_002 <.. SW_001 <<derive>> : «derives_from»
+SYS_002 <.. SW_002 <<derive>> : «derives_from»
+SYS_003 <.. SW_002 <<derive>> : «derives_from»
+SAF_001 <.. SW_003 <<refine>> : «refines»
+SW_001 <.. Logging <<dependency>> : «depends_on»
+SYS_001 <.. SW_001 <<derive>> : «derives_from»
+SW_002 <.. missingUnit <<satisfy>> : «satisfies»
+SW_001 <.. TC_002 <<verify>> : «verifies»
 !pragma sysml_name SYS_001 'SYS-001'
 !pragma sysml_name SYS_002 'SYS-002'
 !pragma sysml_name SAF_001 'SAF-001'

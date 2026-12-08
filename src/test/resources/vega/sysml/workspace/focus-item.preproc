@@ -33,7 +33,7 @@ class "«requirement»\n<b>SYS-002</b>\nDry boil protection" as SYS_002 <<requir
   {field} The kettle shall switch off within 5 s when it is empty.
 }
 class "«part»\nkettle" as kettle <<part>> <<focus>> [[/item/BEH-001]]
-SYS_002 <.. kettle <<satisfy>> : «satisfy»
+SYS_002 <.. kettle <<satisfy>> : «satisfies»
 !pragma sysml_name SYS_002 'SYS-002'
 !pragma sysml_name kettle 'BEH-001'
 @enduml

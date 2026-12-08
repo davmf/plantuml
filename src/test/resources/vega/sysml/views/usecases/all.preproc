@@ -78,7 +78,7 @@ ManageClimate +-- ManageClimate_climateGoal <<objective>>
 loose +-- loose_objective <<objective>>
 ManageClimate_climateGoal +-- tempLimit <<containment>>
 R_2 --|> R_1 <<specializes>> : «specializes»
-R_3 ..> R_1 <<derive>> : «derive»
+R_3 ..> R_1 <<derive>> : «derives_from»
 tempLimit ..|> R_2 <<definedBy>> : «defined by»
 Service --|> ManageClimate <<specializes>> : «specializes»
 eveningCooling ..|> ManageClimate <<definedBy>> : «defined by»

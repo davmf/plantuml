@@ -219,7 +219,7 @@ final class UseCaseWriter extends SysmlWriter {
 	}
 
 	private static String relationLabel(String kind) {
-		return SysmlText.call("$sysml_relation_label", ReqModel.DEFINED_BY.equals(kind) ? "defined by" : kind);
+		return SysmlText.call("$sysml_relation_label", "include".equals(kind) ? kind : ReqWriter.label(kind));
 	}
 
 	void run(String source) throws SysmlException {

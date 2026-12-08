@@ -36,8 +36,8 @@ class "«part»\n<b>CONF-1</b>\nprototype" as CONF_1 <<part>>
 class "«verification»\n<b>TC-002</b>\nBattery alarm test" as TC_002 <<verification>> <<focus>>
 class "«requirement»\nSYS-404" as SYS_404 <<requirement>> <<unresolved>>
 CONF_1 <.. TC_002 <<subject>> : «subject»
-SW_001 <.. TC_002 <<verify>> : «verify»
-SYS_404 <.. TC_002 <<verify>> : «verify»
+SW_001 <.. TC_002 <<verify>> : «verifies»
+SYS_404 <.. TC_002 <<verify>> : «verifies»
 !pragma sysml_name SW_001 'SW-001'
 !pragma sysml_name CONF_1 'CONF-1'
 !pragma sysml_name TC_002 'TC-002'

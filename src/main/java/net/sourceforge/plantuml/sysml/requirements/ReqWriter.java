@@ -490,10 +490,29 @@ final class ReqWriter extends SysmlWriter {
 		return s.substring(0, cut) + "…";
 	}
 
-	private static String label(String kind) {
-		if (ReqModel.DEFINED_BY.equals(kind))
+	static String label(String kind) {
+		switch (kind) {
+		case ReqModel.DEFINED_BY:
 			return "defined by";
-		return kind;
+		case ReqModel.SATISFY:
+			return "satisfies";
+		case ReqModel.VERIFY:
+			return "verifies";
+		case ReqModel.DERIVE:
+			return "derives_from";
+		case ReqModel.REFINE:
+			return "refines";
+		case ReqModel.ALLOCATE:
+			return "allocates_to";
+		case ReqModel.DEPENDENCY:
+			return "depends_on";
+		case ReqModel.CONTROL:
+			return "controls_for";
+		case ReqModel.CAUSE:
+			return "caused_by";
+		default:
+			return kind;
+		}
 	}
 
 	private void writeRelation(Relation r) {

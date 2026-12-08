@@ -12,7 +12,7 @@ package "DroneRequirements" as pkg_DroneRequirements <<package>> {
   }
 }
 RD_1 <|.. SAF_001 <<definedBy>> : «defined by»
-SAF_001 <.. SW_003 <<refine>> : «refine»
+SAF_001 <.. SW_003 <<refine>> : «refines»
 !pragma sysml_name RD_1 'RD-1'
 !pragma sysml_name SAF_001 'SAF-001'
 !pragma sysml_name SW_003 'SW-003'
