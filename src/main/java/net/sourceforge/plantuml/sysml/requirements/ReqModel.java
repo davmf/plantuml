@@ -154,6 +154,8 @@ final class ReqModel {
 	static final String CAUSE = "cause";
 	/** The kind of a <code>#risk requirement</code>, an ISO 14971 risk record. */
 	static final String RISK = "risk";
+	/** The kind of a <code>#useCase requirement</code>: a use case item, which is not a requirement. */
+	static final String USE_CASE = "use case";
 	static final String ALLOCATE = "allocate";
 	static final String DEFINED_BY = "definedBy";
 	static final String SPECIALIZES = "specializes";
@@ -226,9 +228,13 @@ final class ReqModel {
 				&& (node.getName() != null || node.getShortName() != null);
 	}
 
-	/** <code>requirement</code>, <code>verification def</code>... and <code>risk</code> for a <code>#risk requirement</code>. */
+	/**
+	 * <code>requirement</code>, <code>verification def</code>... and <code>risk</code> for a
+	 * <code>#risk requirement</code>, <code>use case</code> for a <code>#useCase requirement</code>.
+	 */
 	private static String kindOf(SysmlNode node) {
 		final String keyword = node.isKeyword("requirement") && node.getAnnotations().contains("risk") ? RISK
+				: node.isKeyword("requirement") && node.getAnnotations().contains("useCase") ? USE_CASE
 				: node.getKeyword();
 		return node.isDefinition() ? keyword + " def" : keyword;
 	}
@@ -238,7 +244,7 @@ final class ReqModel {
 		final List<String> annotations = node.getAnnotations();
 		if (annotations.contains("derivation"))
 			return DERIVE;
-		if (annotations.contains("refinement"))
+		if (annotations.contains("refinement") || annotations.contains("refine"))
 			return REFINE;
 		if (annotations.contains("riskControl"))
 			return CONTROL;

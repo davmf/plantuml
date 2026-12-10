@@ -69,21 +69,45 @@ class ReqViewTest {
 	void a_risk_control_is_labelled_control() throws SysmlException {
 		final String line = relation(draw("risks1.sysml", RISKS), "SYS-1", "RISK-1");
 		assertTrue(line.contains("<<control>>"), line);
-		assertTrue(line.contains("$sysml_relation_label(\"control\")"), line);
+		assertTrue(line.contains("$sysml_relation_label(\"controls_for\")"), line);
 	}
 
 	@Test
 	void a_cause_is_labelled_cause() throws SysmlException {
 		final String line = relation(draw("risks2.sysml", RISKS), "RISK-1", "US-1");
 		assertTrue(line.contains("<<cause>>"), line);
-		assertTrue(line.contains("$sysml_relation_label(\"cause\")"), line);
+		assertTrue(line.contains("$sysml_relation_label(\"caused_by\")"), line);
 	}
 
 	@Test
 	void derivations_and_plain_dependencies_keep_their_labels() throws SysmlException {
 		final List<String> lines = draw("risks3.sysml", RISKS);
-		assertTrue(relation(lines, "SYS-2", "SYS-1").contains("$sysml_relation_label(\"derive\")"));
-		assertTrue(relation(lines, "SYS-3", "SYS-1").contains("$sysml_relation_label(\"dependency\")"));
+		assertTrue(relation(lines, "SYS-2", "SYS-1").contains("$sysml_relation_label(\"derives_from\")"));
+		assertTrue(relation(lines, "SYS-3", "SYS-1").contains("$sysml_relation_label(\"depends_on\")"));
+	}
+
+	private static final String USE_CASES = "package UseCases {\n" //
+			+ "    requirement <'SBOM-1'> 'SBOM format' { }\n" //
+			+ "    #useCase requirement <'UC-1'> 'Generate the SBOM' { doc /* Goal */ }\n" //
+			+ "    #refine dependency from 'UC-1' to 'SBOM-1';\n" //
+			+ "}\n";
+
+	@Test
+	void a_use_case_refines_a_requirement() throws SysmlException {
+		final String line = relation(draw("usecases1.sysml", USE_CASES), "UC-1", "SBOM-1");
+		assertTrue(line.contains("<<refine>>"), line);
+		assertTrue(line.contains("$sysml_relation_label(\"refines\")"), line);
+	}
+
+	@Test
+	void a_use_case_is_headed_use_case() throws SysmlException {
+		final List<String> lines = draw("usecases2.sysml", USE_CASES);
+		final String useCase = declaration(lines, "UC-1");
+		assertTrue(useCase.contains("\"use case\")"), useCase);
+		assertTrue(useCase.contains("<<useCase>>"), useCase);
+		final String requirement = declaration(lines, "SBOM-1");
+		assertTrue(requirement.contains("\"requirement\")"), requirement);
+		assertFalse(requirement.contains("<<useCase>>"), requirement);
 	}
 
 	@Test

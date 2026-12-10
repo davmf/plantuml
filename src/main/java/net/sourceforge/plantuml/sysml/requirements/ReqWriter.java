@@ -542,6 +542,8 @@ final class ReqWriter extends SysmlWriter {
 		out.add("  .requirementDef { BackGroundColor #DCE7F7 }");
 		out.add("  .risk { BackGroundColor #EAF1FB }");
 		out.add("  .riskDef { BackGroundColor #DCE7F7 }");
+		out.add("  .useCase { BackGroundColor #E6F4F1 }");
+		out.add("  .useCaseDef { BackGroundColor #D3EBE6 }");
 		out.add("  .concern { BackGroundColor #F0EAF7 }");
 		out.add("  .verification { BackGroundColor #EAF5EA }");
 		out.add("  .verificationDef { BackGroundColor #DDEFDD }");
