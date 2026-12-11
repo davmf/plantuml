@@ -87,6 +87,11 @@ final class ReqModel {
 		final List<SysmlNode> packages;
 		final int index;
 		String alias;
+		/**
+		 * <code>primary</code>, <code>secondary</code> or <code>failure</code>: the
+		 * type of a use scenario, else <code>null</code>.
+		 */
+		String scenarioType;
 
 		Element(SysmlNode node, String kind, String id, String name, List<String> path, List<SysmlNode> packages,
 				int index) {
@@ -156,6 +161,18 @@ final class ReqModel {
 	static final String RISK = "risk";
 	/** The kind of a <code>#useCase requirement</code>: a use case item, which is not a requirement. */
 	static final String USE_CASE = "use case";
+	/**
+	 * The kind of a <code>#useScenario requirement</code>: one sequence of events
+	 * of a use case.
+	 */
+	static final String USE_SCENARIO = "use scenario";
+	/** The types of a use scenario, the literals of its <code>scenarioType</code>. */
+	static final List<String> SCENARIO_TYPES = Collections
+			.unmodifiableList(Arrays.asList("primary", "secondary", "failure"));
+	/** <code>#composition dependency</code>: the client use scenario is a part of the supplier use case. */
+	static final String COMPOSITION = "composition";
+	/** <code>#extend dependency</code>: the client use scenario extends the supplier one. */
+	static final String EXTEND = "extend";
 	static final String ALLOCATE = "allocate";
 	static final String DEFINED_BY = "definedBy";
 	static final String SPECIALIZES = "specializes";
@@ -230,11 +247,13 @@ final class ReqModel {
 
 	/**
 	 * <code>requirement</code>, <code>verification def</code>... and <code>risk</code> for a
-	 * <code>#risk requirement</code>, <code>use case</code> for a <code>#useCase requirement</code>.
+	 * <code>#risk requirement</code>, <code>use case</code> for a <code>#useCase requirement</code>,
+	 * <code>use scenario</code> for a <code>#useScenario requirement</code>.
 	 */
 	private static String kindOf(SysmlNode node) {
 		final String keyword = node.isKeyword("requirement") && node.getAnnotations().contains("risk") ? RISK
 				: node.isKeyword("requirement") && node.getAnnotations().contains("useCase") ? USE_CASE
+				: node.isKeyword("requirement") && node.getAnnotations().contains("useScenario") ? USE_SCENARIO
 				: node.getKeyword();
 		return node.isDefinition() ? keyword + " def" : keyword;
 	}
@@ -250,7 +269,28 @@ final class ReqModel {
 			return CONTROL;
 		if (annotations.contains("cause"))
 			return CAUSE;
+		if (annotations.contains("composition"))
+			return COMPOSITION;
+		if (annotations.contains("extend"))
+			return EXTEND;
 		return DEPENDENCY;
+	}
+
+	/**
+	 * The type of a use scenario: the literal of its <code>scenarioType</code>
+	 * attribute (<code>UseScenarioType::primary</code>), if it is one of
+	 * {@link #SCENARIO_TYPES}, else <code>null</code>.
+	 */
+	static String scenarioType(SysmlNode node) {
+		for (SysmlNode child : node.getChildren()) {
+			if (child.isKeyword("attribute") == false || "scenarioType".equals(child.getName()) == false
+					|| child.getValue() == null)
+				continue;
+			final String raw = child.getValue().getRaw().trim();
+			final String literal = raw.substring(raw.lastIndexOf(':') + 1).replace("'", "").trim();
+			return SCENARIO_TYPES.contains(literal) ? literal : null;
+		}
+		return null;
 	}
 
 	private void walk(SysmlNode node, List<String> path, List<SysmlNode> packages, Element owner) {
@@ -281,6 +321,8 @@ final class ReqModel {
 				final List<String> p = append(path, name);
 				final Element e = new Element(child, kindOf(child), child.getShortName(), child.getName(), p,
 						packages, elements.size());
+				if (USE_SCENARIO.equals(e.kind))
+					e.scenarioType = scenarioType(child);
 				register(e);
 				if (owner != null && isContained(e, owner))
 					relations.add(new Relation(e, owner, CONTAINMENT, child.getLocation()));

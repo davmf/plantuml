@@ -258,7 +258,9 @@ final class ReqWriter extends SysmlWriter {
 	void run(String source) throws SysmlException {
 		final String focusName = options.get(ReqView.FOCUS, null);
 		final Element focus = focusName == null ? null : findFocus(focusName);
-		final Set<Element> selected = select(focus, depth(focus != null));
+		final boolean partsOnly = focus != null && isComposite(focus)
+				&& "parts".equals(options.get(ReqView.COMPOSITE, "parts"));
+		final Set<Element> selected = partsOnly ? parts(focus) : select(focus, depth(focus != null));
 
 		final Map<String, String> attributes = new LinkedHashMap<>();
 		if (focus != null) {
@@ -322,6 +324,7 @@ final class ReqWriter extends SysmlWriter {
 		final Set<String> written = new HashSet<>();
 		for (Relation r : model.getRelations())
 			if (selected.contains(r.from) && selected.contains(r.to)
+					&& (partsOnly == false || isPartRelation(r))
 					&& written.add(r.from.alias + " " + r.kind + " " + r.to.alias)) {
 				writeRelation(r);
 				if (r.to.isUnresolved())
@@ -334,6 +337,33 @@ final class ReqWriter extends SysmlWriter {
 		if (selected.isEmpty())
 			warn(root == null ? "no requirement found" : "no requirement in " + root.getQualifiedName());
 		footer(source, workspace);
+	}
+
+	/** Whether a use scenario is a part of the element: a use case composed of its scenarios. */
+	private boolean isComposite(Element e) {
+		for (Relation r : model.getRelations())
+			if (r.to == e && ReqModel.COMPOSITION.equals(r.kind))
+				return true;
+		return false;
+	}
+
+	/**
+	 * The diagram of a composite: the element and its parts, whatever
+	 * <code>depth</code> says, so that the trace diagram of a use case shows
+	 * its use scenarios and how they extend each other.
+	 */
+	private Set<Element> parts(Element composite) {
+		final Set<Element> result = new LinkedHashSet<>();
+		result.add(composite);
+		for (Relation r : model.getRelations())
+			if (r.to == composite && ReqModel.COMPOSITION.equals(r.kind))
+				result.add(r.from);
+		return result;
+	}
+
+	/** The relations drawn between a composite and its parts. */
+	private static boolean isPartRelation(Relation r) {
+		return ReqModel.COMPOSITION.equals(r.kind) || ReqModel.EXTEND.equals(r.kind);
 	}
 
 	/** Whether a box shows a constraint, so that its label function is needed. */
@@ -403,7 +433,8 @@ final class ReqWriter extends SysmlWriter {
 				.append(SysmlText.call("$sysml_element_label", e.id == null ? "" : e.id, e.name == null ? "" : e.name,
 						kind))
 				.append("\" as ").append(e.alias)
-				.append(SysmlText.stereotypes(stereotype(kind), e == focus ? "focus" : null,
+				.append(SysmlText.stereotypes(stereotype(kind),
+						e.scenarioType == null ? null : e.scenarioType + "Scenario", e == focus ? "focus" : null,
 						e.isUnresolved() ? "unresolved" : null));
 		if (e.node != null)
 			sb.append(SysmlText.link(options, e.id != null ? e.id : workspace.getItemId(e.node)));
@@ -510,6 +541,10 @@ final class ReqWriter extends SysmlWriter {
 			return "controls_for";
 		case ReqModel.CAUSE:
 			return "caused_by";
+		case ReqModel.COMPOSITION:
+			return "part_of";
+		case ReqModel.EXTEND:
+			return "extends";
 		default:
 			return kind;
 		}
@@ -519,6 +554,11 @@ final class ReqWriter extends SysmlWriter {
 		final String stereotype = SysmlText.stereotypes(r.kind);
 		if (ReqModel.CONTAINMENT.equals(r.kind)) {
 			out.add(r.to.alias + " +-- " + r.from.alias + stereotype);
+			return;
+		}
+		if (ReqModel.COMPOSITION.equals(r.kind)) {
+			// UML composition: a filled diamond on the whole, the use case
+			out.add(r.to.alias + " *-- " + r.from.alias + stereotype);
 			return;
 		}
 		final String arrow;
@@ -544,6 +584,10 @@ final class ReqWriter extends SysmlWriter {
 		out.add("  .riskDef { BackGroundColor #DCE7F7 }");
 		out.add("  .useCase { BackGroundColor #E6F4F1 }");
 		out.add("  .useCaseDef { BackGroundColor #D3EBE6 }");
+		out.add("  .useScenario { BackGroundColor #F3F6FA }");
+		out.add("  .primaryScenario { BackGroundColor #C8E6C9; LineColor #2E7D32 }");
+		out.add("  .secondaryScenario { BackGroundColor #E3F2FD }");
+		out.add("  .failureScenario { BackGroundColor #FDE2E2 }");
 		out.add("  .concern { BackGroundColor #F0EAF7 }");
 		out.add("  .verification { BackGroundColor #EAF5EA }");
 		out.add("  .verificationDef { BackGroundColor #DDEFDD }");
@@ -554,6 +598,8 @@ final class ReqWriter extends SysmlWriter {
 		out.add("    .verify { LineColor #1565C0; FontColor #1565C0 }");
 		out.add("    .derive { LineColor #6A1B9A; FontColor #6A1B9A }");
 		out.add("    .refine { LineColor #6A1B9A; FontColor #6A1B9A }");
+		out.add("    .composition { LineColor #404040 }");
+		out.add("    .extend { LineColor #00695C; FontColor #00695C }");
 		out.add("    .allocate { LineColor #EF6C00; FontColor #EF6C00 }");
 		out.add("    .definedBy { LineColor #757575; FontColor #757575 }");
 		out.add("    .specializes { LineColor #757575; FontColor #757575 }");

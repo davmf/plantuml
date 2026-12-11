@@ -54,7 +54,8 @@ import net.sourceforge.plantuml.sysml.SysmlWorkspace;
  * <code>view=requirements</code>: plain SysML v2 requirements and the
  * relations that trace them (containment, satisfy, verify, derivation,
  * refinement, risk control (<code>#riskControl</code>), cause
- * (<code>#cause</code>), dependency, allocation, subject and type references), drawn as
+ * (<code>#cause</code>), composition (<code>#composition</code>), extend
+ * (<code>#extend</code>), dependency, allocation, subject and type references), drawn as
  * a class diagram around one focused element or for a whole package.
  * <p>
  * The roots are the packages, so <code>root=</code> names one; without it the
@@ -71,6 +72,13 @@ public final class ReqView implements SysmlProfile {
 	static final String ORIENTATION = "orientation";
 	/** Only the requirements of these top-level packages (comma-separated): trackers, folders. */
 	static final String SCOPE = "scope";
+	/**
+	 * The diagram of a focus that has parts (a use case composed of use
+	 * scenarios): <code>parts</code> draws it with its parts and their
+	 * composition and extend relations only; <code>traces</code> draws its
+	 * traces like those of any other element.
+	 */
+	static final String COMPOSITE = "composite";
 
 	private final Map<String, List<String>> optionKeys = new LinkedHashMap<>();
 
@@ -82,6 +90,7 @@ public final class ReqView implements SysmlProfile {
 		optionKeys.put(PACKAGES, list("false", "true"));
 		optionKeys.put(ORIENTATION, list("vertical", "horizontal"));
 		optionKeys.put(SCOPE, null);
+		optionKeys.put(COMPOSITE, list("parts", "traces"));
 	}
 
 	private static List<String> list(String... values) {

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -29,7 +30,12 @@ class ReqViewTest {
 			+ "}\n";
 
 	private static List<String> draw(String name, String text) throws SysmlException {
-		final Map<String, String> options = Collections.singletonMap("view", "requirements");
+		return draw(name, text, Collections.<String, String>emptyMap());
+	}
+
+	private static List<String> draw(String name, String text, Map<String, String> more) throws SysmlException {
+		final Map<String, String> options = new HashMap<>(more);
+		options.put("view", "requirements");
 		return SysmlImport.importSysml(Collections.singletonList(name), Collections.singletonList(text), options,
 				n -> false);
 	}
@@ -119,5 +125,86 @@ class ReqViewTest {
 		final String requirement = declaration(lines, "SYS-1");
 		assertTrue(requirement.contains("\"requirement\")"), requirement);
 		assertFalse(requirement.contains("<<risk>>"), requirement);
+	}
+
+	private static final String SCENARIOS = "package UseScenarios {\n" //
+			+ "    enum def UseScenarioType { enum primary; enum secondary; enum failure; }\n" //
+			+ "    requirement <'SBOM-1'> 'SBOM format' { }\n" //
+			+ "    #useCase requirement <'UC-1'> 'Generate the SBOM' { doc /* Goal */ }\n" //
+			+ "    #useScenario requirement <'US-1'> 'Tagged release' {\n" //
+			+ "        attribute scenarioType : UseScenarioType = UseScenarioType::primary;\n" //
+			+ "    }\n" //
+			+ "    #useScenario requirement <'US-2'> 'Commit SHA' {\n" //
+			+ "        attribute scenarioType : UseScenarioType = UseScenarioType::secondary;\n" //
+			+ "    }\n" //
+			+ "    #useScenario requirement <'US-3'> 'Generator fails' {\n" //
+			+ "        attribute scenarioType : UseScenarioType = UseScenarioType::failure;\n" //
+			+ "    }\n" //
+			+ "    #refine dependency from 'UC-1' to 'SBOM-1';\n" //
+			+ "    #composition dependency from 'US-1' to 'UC-1';\n" //
+			+ "    #composition dependency from 'US-2' to 'UC-1';\n" //
+			+ "    #composition dependency from 'US-3' to 'UC-1';\n" //
+			+ "    #extend dependency from 'US-2' to 'US-1';\n" //
+			+ "    #extend dependency from 'US-3' to 'US-2';\n" //
+			+ "}\n";
+
+	private static boolean declares(List<String> lines, String id) {
+		for (String line : lines)
+			if (line.trim().startsWith("class \"") && line.contains("\"" + id + "\""))
+				return true;
+		return false;
+	}
+
+	@Test
+	void a_use_scenario_is_headed_use_scenario_with_its_type() throws SysmlException {
+		final List<String> lines = draw("scenarios1.sysml", SCENARIOS);
+		final String primary = declaration(lines, "US-1");
+		assertTrue(primary.contains("\"use scenario\")"), primary);
+		assertTrue(primary.contains("<<useScenario>> <<primaryScenario>>"), primary);
+		assertTrue(declaration(lines, "US-2").contains("<<secondaryScenario>>"));
+		assertTrue(declaration(lines, "US-3").contains("<<failureScenario>>"));
+		assertFalse(declaration(lines, "UC-1").contains("Scenario>>"));
+	}
+
+	@Test
+	void a_use_scenario_is_a_part_of_its_use_case() throws SysmlException {
+		final List<String> lines = draw("scenarios2.sysml", SCENARIOS);
+		final String composition = alias(lines, "UC-1") + " *-- " + alias(lines, "US-2") + " <<composition>>";
+		assertTrue(lines.contains(composition), composition + " in " + lines);
+	}
+
+	@Test
+	void an_extend_is_labelled_extends() throws SysmlException {
+		final String line = relation(draw("scenarios3.sysml", SCENARIOS), "US-3", "US-2");
+		assertTrue(line.contains("<<extend>>"), line);
+		assertTrue(line.contains("$sysml_relation_label(\"extends\")"), line);
+	}
+
+	@Test
+	void the_diagram_of_a_use_case_shows_it_and_its_use_scenarios_only() throws SysmlException {
+		final List<String> lines = draw("scenarios4.sysml", SCENARIOS, Collections.singletonMap("focus", "UC-1"));
+		for (String id : new String[] { "UC-1", "US-1", "US-2", "US-3" })
+			assertTrue(declares(lines, id), id + " in " + lines);
+		assertFalse(declares(lines, "SBOM-1"), lines.toString());
+		relation(lines, "US-2", "US-1");
+		relation(lines, "US-3", "US-2");
+	}
+
+	@Test
+	void composite_traces_draws_the_traces_of_a_use_case() throws SysmlException {
+		final Map<String, String> options = new HashMap<>();
+		options.put("focus", "UC-1");
+		options.put("composite", "traces");
+		final List<String> lines = draw("scenarios5.sysml", SCENARIOS, options);
+		assertTrue(declares(lines, "SBOM-1"), lines.toString());
+		assertTrue(declares(lines, "US-1"), lines.toString());
+	}
+
+	@Test
+	void the_diagram_of_a_use_scenario_shows_its_traces() throws SysmlException {
+		final List<String> lines = draw("scenarios6.sysml", SCENARIOS, Collections.singletonMap("focus", "US-2"));
+		for (String id : new String[] { "UC-1", "US-1", "US-2", "US-3" })
+			assertTrue(declares(lines, id), id + " in " + lines);
+		assertFalse(declares(lines, "SBOM-1"), lines.toString());
 	}
 }
