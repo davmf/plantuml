@@ -73,10 +73,12 @@ public final class ReqView implements SysmlProfile {
 	/** Only the requirements of these top-level packages (comma-separated): trackers, folders. */
 	static final String SCOPE = "scope";
 	/**
-	 * The diagram of a focus that has parts (a use case composed of use
-	 * scenarios): <code>parts</code> draws it with its parts and their
-	 * composition and extend relations only; <code>traces</code> draws its
-	 * traces like those of any other element.
+	 * The diagram of a focus that has parts or is a part (a use case composed
+	 * of use scenarios, a use scenario): <code>parts</code> draws a use case
+	 * with its use scenarios, and a use scenario with the use scenarios it
+	 * extends, its use case and what it traces to, with a composition only
+	 * from the primary scenario and the extend relations;
+	 * <code>traces</code> draws its traces like those of any other element.
 	 */
 	static final String COMPOSITE = "composite";
 

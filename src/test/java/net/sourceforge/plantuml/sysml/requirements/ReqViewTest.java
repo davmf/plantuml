@@ -130,6 +130,7 @@ class ReqViewTest {
 	private static final String SCENARIOS = "package UseScenarios {\n" //
 			+ "    enum def UseScenarioType { enum primary; enum secondary; enum failure; }\n" //
 			+ "    requirement <'SBOM-1'> 'SBOM format' { }\n" //
+			+ "    requirement <'SBOM-2'> 'Component versions' { }\n" //
 			+ "    #useCase requirement <'UC-1'> 'Generate the SBOM' { doc /* Goal */ }\n" //
 			+ "    #useScenario requirement <'US-1'> 'Tagged release' {\n" //
 			+ "        attribute scenarioType : UseScenarioType = UseScenarioType::primary;\n" //
@@ -146,7 +147,12 @@ class ReqViewTest {
 			+ "    #composition dependency from 'US-3' to 'UC-1';\n" //
 			+ "    #extend dependency from 'US-2' to 'US-1';\n" //
 			+ "    #extend dependency from 'US-3' to 'US-2';\n" //
+			+ "    #refine dependency from 'US-2' to 'SBOM-2';\n" //
 			+ "}\n";
+
+	private static String composition(List<String> lines, String whole, String part) {
+		return alias(lines, whole) + " *-- " + alias(lines, part) + " <<composition>>";
+	}
 
 	private static boolean declares(List<String> lines, String id) {
 		for (String line : lines)
@@ -186,8 +192,17 @@ class ReqViewTest {
 		for (String id : new String[] { "UC-1", "US-1", "US-2", "US-3" })
 			assertTrue(declares(lines, id), id + " in " + lines);
 		assertFalse(declares(lines, "SBOM-1"), lines.toString());
+		assertFalse(declares(lines, "SBOM-2"), lines.toString());
 		relation(lines, "US-2", "US-1");
 		relation(lines, "US-3", "US-2");
+	}
+
+	@Test
+	void only_the_primary_scenario_is_drawn_as_a_part_of_the_use_case() throws SysmlException {
+		final List<String> lines = draw("scenarios7.sysml", SCENARIOS, Collections.singletonMap("focus", "UC-1"));
+		assertTrue(lines.contains(composition(lines, "UC-1", "US-1")), lines.toString());
+		assertFalse(lines.contains(composition(lines, "UC-1", "US-2")), lines.toString());
+		assertFalse(lines.contains(composition(lines, "UC-1", "US-3")), lines.toString());
 	}
 
 	@Test
@@ -201,10 +216,34 @@ class ReqViewTest {
 	}
 
 	@Test
-	void the_diagram_of_a_use_scenario_shows_its_traces() throws SysmlException {
+	void the_diagram_of_a_use_scenario_shows_what_it_extends_its_use_case_and_its_requirements()
+			throws SysmlException {
 		final List<String> lines = draw("scenarios6.sysml", SCENARIOS, Collections.singletonMap("focus", "US-2"));
-		for (String id : new String[] { "UC-1", "US-1", "US-2", "US-3" })
+		for (String id : new String[] { "UC-1", "US-1", "US-2", "SBOM-2" })
 			assertTrue(declares(lines, id), id + " in " + lines);
+		// Not the scenarios that extend it, nor what the use case refines
+		assertFalse(declares(lines, "US-3"), lines.toString());
 		assertFalse(declares(lines, "SBOM-1"), lines.toString());
+		relation(lines, "US-2", "US-1");
+		assertTrue(relation(lines, "US-2", "SBOM-2").contains("<<refine>>"));
+		assertTrue(lines.contains(composition(lines, "UC-1", "US-1")), lines.toString());
+		assertFalse(lines.contains(composition(lines, "UC-1", "US-2")), lines.toString());
+	}
+
+	@Test
+	void the_diagram_of_the_primary_scenario_shows_its_composition() throws SysmlException {
+		final List<String> lines = draw("scenarios8.sysml", SCENARIOS, Collections.singletonMap("focus", "US-1"));
+		assertTrue(lines.contains(composition(lines, "UC-1", "US-1")), lines.toString());
+		assertFalse(declares(lines, "US-2"), lines.toString());
+	}
+
+	@Test
+	void composite_traces_draws_the_traces_of_a_use_scenario() throws SysmlException {
+		final Map<String, String> options = new HashMap<>();
+		options.put("focus", "US-2");
+		options.put("composite", "traces");
+		final List<String> lines = draw("scenarios9.sysml", SCENARIOS, options);
+		assertTrue(declares(lines, "US-3"), lines.toString());
+		assertTrue(lines.contains(composition(lines, "UC-1", "US-2")), lines.toString());
 	}
 }

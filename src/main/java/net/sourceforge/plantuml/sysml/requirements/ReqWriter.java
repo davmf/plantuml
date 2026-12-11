@@ -258,9 +258,11 @@ final class ReqWriter extends SysmlWriter {
 	void run(String source) throws SysmlException {
 		final String focusName = options.get(ReqView.FOCUS, null);
 		final Element focus = focusName == null ? null : findFocus(focusName);
-		final boolean partsOnly = focus != null && isComposite(focus)
-				&& "parts".equals(options.get(ReqView.COMPOSITE, "parts"));
-		final Set<Element> selected = partsOnly ? parts(focus) : select(focus, depth(focus != null));
+		final boolean partView = focus != null && "parts".equals(options.get(ReqView.COMPOSITE, "parts"));
+		final boolean partsOnly = partView && isComposite(focus);
+		final boolean partOnly = partView && partsOnly == false && isPart(focus);
+		final Set<Element> selected = partsOnly ? parts(focus)
+				: partOnly ? upstreamOfPart(focus) : select(focus, depth(focus != null));
 
 		final Map<String, String> attributes = new LinkedHashMap<>();
 		if (focus != null) {
@@ -325,6 +327,8 @@ final class ReqWriter extends SysmlWriter {
 		for (Relation r : model.getRelations())
 			if (selected.contains(r.from) && selected.contains(r.to)
 					&& (partsOnly == false || isPartRelation(r))
+					&& (partOnly == false || isPartRelation(r) || r.from == focus)
+					&& ((partsOnly == false && partOnly == false) || isDrawnComposition(r, selected))
 					&& written.add(r.from.alias + " " + r.kind + " " + r.to.alias)) {
 				writeRelation(r);
 				if (r.to.isUnresolved())
@@ -364,6 +368,56 @@ final class ReqWriter extends SysmlWriter {
 	/** The relations drawn between a composite and its parts. */
 	private static boolean isPartRelation(Relation r) {
 		return ReqModel.COMPOSITION.equals(r.kind) || ReqModel.EXTEND.equals(r.kind);
+	}
+
+	/** Whether the element is a part of a composite: a use scenario of a use case. */
+	private boolean isPart(Element e) {
+		for (Relation r : model.getRelations())
+			if (r.from == e && ReqModel.COMPOSITION.equals(r.kind))
+				return true;
+		return false;
+	}
+
+	/**
+	 * The diagram of a part: the part, the parts it extends up to the one that
+	 * extends no other (the primary scenario), their composite (the use case),
+	 * and the elements the part itself traces to (the requirements a use
+	 * scenario refines). The parts that extend it are left out.
+	 */
+	private Set<Element> upstreamOfPart(Element part) {
+		final Set<Element> result = new LinkedHashSet<>();
+		result.add(part);
+		final List<Element> frontier = new ArrayList<>();
+		frontier.add(part);
+		while (frontier.isEmpty() == false) {
+			final Element e = frontier.remove(0);
+			for (Relation r : model.getRelations()) {
+				if (r.from != e)
+					continue;
+				if (ReqModel.EXTEND.equals(r.kind) && result.add(r.to))
+					frontier.add(r.to);
+				else if (ReqModel.COMPOSITION.equals(r.kind))
+					result.add(r.to);
+			}
+		}
+		for (Relation r : model.getRelations())
+			if (r.from == part)
+				result.add(r.to);
+		return result;
+	}
+
+	/**
+	 * In the diagram of a composite or of a part, a composition is drawn only
+	 * from a part that extends no other drawn part (the primary scenario):
+	 * the composition of the parts that extend it is implied.
+	 */
+	private boolean isDrawnComposition(Relation r, Set<Element> selected) {
+		if (ReqModel.COMPOSITION.equals(r.kind) == false)
+			return true;
+		for (Relation other : model.getRelations())
+			if (other.from == r.from && ReqModel.EXTEND.equals(other.kind) && selected.contains(other.to))
+				return false;
+		return true;
 	}
 
 	/** Whether a box shows a constraint, so that its label function is needed. */
